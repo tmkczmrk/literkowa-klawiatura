@@ -140,7 +140,7 @@ try{const j=JSON.parse(localStorage.getItem('literki')||'null');if(j)Object.assi
 function save(){try{localStorage.setItem('literki',JSON.stringify(S));}catch(e){}}
 
 const COLORS=['#e63946','#f08c00','#2a9d8f','#3a6ea5','#9b5de5','#d6336c','#06a77d','#e76f51'];
-const BRAVO=['Brawo!','Super!','Świetnie!','Pięknie!','Tak jest!'];
+const BRAVO=['Brawo!'];
 const STRIP={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
 const LETTERS=/^[a-ząćęłńóśźż]$/;
 const base=c=>STRIP[c]||c;
@@ -327,7 +327,7 @@ async function win(){
   if(full){
     await sleep(300);fanfare();await sleep(800);
     if(!started)return;
-    await say('Super! Udało się! '+(S.mode==='read'?'Przeczytałeś':'Napisałeś')+' pięć słów! Czas na nagrodę!');
+    await say('Brawo! Udało się! '+(S.mode==='read'?'Przeczytałeś':'Napisałeś')+' pięć słów! Czas na nagrodę!');
     S.progress=0;save();
     if(!started)return;
     openReward();
@@ -577,12 +577,12 @@ function rwSpawn(){
     if(Math.random()<0.6){const f={k:'flower',x:x+SS*0.37,y:h+SS*0.9,c:pickC(),air:true};ob.fl.push(f);RW.objs.push(f);}
   }else if(r<0.55){
     // długi płotek: trzeba na niego wskoczyć i biec po nim; najwyższe kwiatki da się złapać tylko skacząc z płotka
-    const h=SS*(0.55+Math.random()*0.1),w=SS*(3.4+Math.random()*1.2);
+    const h=SS*(0.55+Math.random()*0.1),w=SS*(4.2+Math.random()*1.0);
     const ob={k:'fence',x,w,h,fl:[]};RW.objs.push(ob);
     const c=pickC();
-    for(let fx=x+SS*0.9;fx<x+w-SS*0.3;fx+=SS*0.8){const f={k:'flower',x:fx,y:h+SS*0.35,c,air:true};ob.fl.push(f);RW.objs.push(f);}
+    for(let fx=x+SS*1.0;fx<=x+w-SS*2.3;fx+=SS*0.7){const f={k:'flower',x:fx,y:h+SS*0.35,c,air:true};ob.fl.push(f);RW.objs.push(f);}
     const c2=pickC();
-    for(let i=0;i<2;i++){const f={k:'flower',x:x+w-SS*(0.9-i*0.8),y:SS*(3.2+Math.random()*0.2),c:c2,air:true};ob.fl.push(f);RW.objs.push(f);}
+    for(let i=0;i<2;i++){const f={k:'flower',x:x+w-SS*(0.8-i*0.8),y:SS*(3.2+Math.random()*0.15),c:c2,air:true};ob.fl.push(f);RW.objs.push(f);}
     extra=w;
   }else if(r<0.8){
     const c=pickC();for(let i=0;i<3;i++)RW.objs.push({k:'flower',x:x+i*SS*0.8,y:SS*0.35,c,air:false});
@@ -640,7 +640,8 @@ function rwLoop(now){
         if(over(o)&&s.y+m<o.h){o.hit=true;RW.inv=1.5;RW.stun=0.8;buzz();(o.fl||[]).forEach(f=>{if(!f.got)f.lost=true;});}
       }
     }
-    RW.objs=RW.objs.filter(o=>o.x>-SS*2&&!o.got&&!(o.lost&&o.alpha<=0));
+    RW.objs=RW.objs.filter(o=>o.x+(o.w||0)>-SS*2&&!o.got&&!(o.lost&&o.alpha<=0));
+    if(s.on&&!RW.objs.includes(s.on)){s.on=null;if(s.y>0)s.ground=false;}
     if(RW.t>=RW.dur)rwEnd();
   }else if(RW.phase==='intro'){
     s.step+=dt*2;
