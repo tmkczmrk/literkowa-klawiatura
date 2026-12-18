@@ -13,7 +13,7 @@ tablet ma być raczej „głośnikiem i ekranem” niż zabawką – stąd cała
 - Rozmowa z Tomkiem po polsku. Komunikaty w aplikacji po polsku, w rodzaju męskim („Napisałeś”) – na razie tak zostaje.
 - Commity: `git -c user.name="tmkczmrk" -c user.email="tmkczmrk@users.noreply.github.com" commit ...`, push przez `git -c push.negotiate=true push`.
 
-## Gry (menu z dużymi przyciskami, klawisze 1–5)
+## Gry (menu z dużymi przyciskami, klawisze 1–7)
 
 1. **Pisanie** (`free`) – dziecko pisze, litery mówione na głos; Spacja czyta ostatnie słowo, Enter całość, Delete czyści. Max 20 znaków, stała wielkość liter (3 linijki mieszczą się na ekranie, całość przesuwa się w górę).
 2. **Napisz słowo** (`task`) – aplikacja mówi słowo (i sylabami), dziecko wpisuje w kratki. Poziomy 1–4 + własne słowa (sylaby przez myślnik). Po 2 błędach mówi „Szukaj litery X” – **bez podpowiedzi na ekranie** (Tomek tak chciał). Litera bez ogonka zaliczana (opcja).
@@ -23,11 +23,18 @@ tablet ma być raczej „głośnikiem i ekranem” niż zabawką – stąd cała
    Po 1. błędzie: **żadnego czerwonego** – słowo znika, u góry szare „poprzednio: …”, „Spróbuj jeszcze raz”. Po 2. błędzie: poprawna pisownia na zielono + podpowiedź („W tym słowie jest er zet”).
    Powtórki typu Leitner (`S.spellBox`, pudełka 0–5, trudne słowa częściej, nowe wchodzą po 15 naraz w kolejności listy). W ustawieniach wybór trudności (ó, rz, ż, ch, h, ą/ę), statystyki i zerowanie.
 
+6. **Dyktando** (`dict`, klasy IV–VIII) – lista 12 tekstów (↑↓ Enter). Aplikacja czyta całe zdanie, potem fragmenty (podział po interpunkcji, w długich kawałkach przed spójnikiem/przyimkiem); następny fragment czyta sama, gdy dziecko napisze wszystkie wyrazy bieżącego. Tab – powtórz fragment, Enter – powtórz zdanie, → – następny fragment. Na końcu czyta cały tekst jeszcze raz, Enter sprawdza.
+   Pisze się z wielkimi literami i interpunkcją. Sprawdzanie: dopasowanie wyrazów (programowanie dynamiczne, też „nie” razem/osobno), błędy: **ortograficzne** (ó/u, rz/ż, ch/h, ogonki, wielka litera, razem/osobno, psz/prz), **interpunkcyjne**, **inne** (literówki, opuszczone/dopisane wyrazy). Myślnik „-” = „–”, `"` = „ ”. Liczby w tekście (np. 1519–1522) nie są sprawdzane. Wynik: tekst z zaznaczonymi błędami (nad wyrazem wersja dziecka). Potem nagroda – owieczka. Szkic zapisuje się w `S.dictDraft` (Esc nie kasuje), wyniki w `S.dictRes`.
+   Ściągawka na ekranie: Shift, prawy Alt + a e o s c n l z x.
+   **Teksty**: z ćwiczeń z lukami na ZPE – pełny tekst odtworzony z odpowiedzi w danych ćwiczenia interaktywnego (`https://zpe.gov.pl/api/v1/project/<ID>/pl/manifest` → `tableOfContents[].downloadUrl` = zip z `*_main.html`; ćwiczenie `Q10TextInput` ma `items` z odpowiedziami w `{…}`). Licencja z podpisu ćwiczenia (Contentplus.pl CC BY 3.0, Learnetic CC BY 4.0, samuraj: „licencja CC BY 3.0” bez autora). Wyszukiwarka: `https://zpe.gov.pl/api/v1/search?query=…&offset=…`, PDF lekcji: `https://zpe.gov.pl/pdf/<ID>`. Na ZPE nie ma gotowych dyktand – są lekcje ortografii z tekstami z lukami (więcej kandydatów: lekcje polskiego klas IV–VIII, przedmiot 44).
+7. **Klawiatura** (`keys`) – 6 poziomów (lista ↑↓ Enter, `S.kbLevel`): Znajdź literę (podświetlenie po 3 s lub po błędzie), Środkowy rząd (grupy liter fjf dkd – słów z samego środkowego rzędu w naszych listach są tylko 2), Górny rząd, Wszystkie litery, Polskie litery (prawy Alt), Wielkie litery (Shift drugą ręką). Rysunek klawiatury z kolorami palców, podświetlony następny klawisz i nazwa palca. Słowa z list LEVELS i SPELL_WORDS. 5 ćwiczeń → owieczka.
+
 Wspólne zasady:
 - Po każdej dobrej odpowiedzi mówi **tylko „Brawo!”** + słowo (bez „Super”, „Świetnie”).
 - 5 kropek postępu; po 5 dobrych → nagroda (owieczka). Postęp zeruje się przy wejściu do gry i wyjściu do menu.
 - „🔄 Inne słowo” na dole + klawisz Delete w grach słownych/liczbowych.
 - Esc lub „⟵ Gry” wraca do menu z każdej gry.
+- Prawy Alt na Windows daje Ctrl+Alt – obsługa klawiszy przepuszcza wtedy znaki (`getModifierState('AltGraph')`).
 - **Blokada przytrzymanego klawisza** (poza Backspace) – własne śledzenie wciśniętych klawiszy, bo Chrome na Androidzie z klawiaturą BT nie ustawia `e.repeat`.
 
 ## Nagroda: owieczka (canvas)
@@ -52,7 +59,7 @@ Runner na 40 s, spacja = skok (lub stuknięcie). Nie da się przegrać. Kwiatki 
 - Odrzucone: słowa brzmiące tak samo jak inne (morze/może, lód/lud, bóg/bug, jeż/jesz, róż/rusz…), wulgaryzmy, przemoc, słowa angielskie i potoczne (lista pochodzi z napisów filmowych).
 - Tomek nie chce tekstów pisanych przez Claude „z głowy” – woli źródła zewnętrzne, sprawdzone.
 
-## Do zrobienia (uzgodnione 18.12.2026)
+## Historia ustaleń (18.12.2026 – zrobione: Dyktando i Klawiatura)
 
 Dwie **osobne** nowe gry:
 

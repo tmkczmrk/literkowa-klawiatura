@@ -83,6 +83,28 @@ select{max-width:100%;margin-top:6px}
 .dsum .el.x,.ep.x{text-decoration:line-through;color:#a59db3}
 .ep{background:#e6d9ff;border-radius:4px;padding:0 3px;font-weight:700}
 #dSum .big{align-self:center;font-size:clamp(22px,3.5vw,36px);margin:.2em 0}
+#kb{width:min(1150px,96vw);display:flex;flex-direction:column;gap:1.6vh;align-items:center}
+#kbList{display:flex;flex-direction:column;gap:1vh;width:100%;overflow:auto}
+#kbPlay{display:flex;flex-direction:column;gap:1.8vh;align-items:center;width:100%}
+#kbText{font-size:clamp(34px,7vw,84px);font-weight:700;letter-spacing:.04em;line-height:1.2;text-align:center}
+#kbText .kc{display:inline-block;color:#2b2a33;border-bottom:.08em solid transparent;min-width:.3em}
+#kbText .kc.done{color:var(--ok)}
+#kbText .kc.cur{border-bottom-color:#ffb703;background:#fff4d6;border-radius:.12em}
+#kbText .kc.sp.cur{min-width:.6em}
+#kbText .kc.pop{animation:pop .25s}
+#kbFinger{font-size:clamp(17px,2.4vw,26px);color:#4a4553;min-height:1.4em;display:flex;align-items:center;gap:.4em}
+.fdot{display:inline-block;width:.9em;height:.9em;border-radius:50%;border:2px solid #0002}
+.kb{width:min(1000px,94vw);display:flex;flex-direction:column;gap:.5%;background:#e9e2d6;padding:1.2%;border-radius:18px;margin:0 auto}
+.krow{display:flex;gap:.5%}
+.key{position:relative;border-radius:8px;aspect-ratio:auto;height:clamp(30px,5.4vw,58px);display:flex;align-items:center;justify-content:center;font-size:clamp(11px,1.9vw,22px);font-weight:700;color:#3d3a45;box-shadow:0 2px 0 #0002;min-width:0;overflow:hidden;white-space:nowrap}
+.key i{position:absolute;right:8%;top:4%;font-size:.65em;font-style:normal;color:#6d6678}
+.key.bump::after{content:'';position:absolute;bottom:14%;width:22%;height:6%;background:#3d3a45;border-radius:2px}
+.key.on{outline:4px solid #2b2a33;transform:translateY(-2px);animation:keyp 1s infinite;z-index:1}
+.key.bad{outline:4px solid #d64545}
+@keyframes keyp{50%{outline-color:#ffb703}}
+body.success #kbText .kc{color:var(--ok)}
+.games{max-width:1000px}
+
 
 </style>
 </head>
@@ -104,6 +126,15 @@ select{max-width:100%;margin-top:6px}
     </div>
     <div id="dSum" class="hidden"></div>
   </div>
+  <div id="kb" class="hidden">
+    <div id="kbList"></div>
+    <div id="kbPlay" class="hidden">
+      <div id="kbText"></div>
+      <div id="kbFinger"></div>
+      <div class="kb" id="kbBoard"></div>
+      <div class="dkeys" id="kbKeys"></div>
+    </div>
+  </div>
 </div>
 <button id="gear" title="Ustawienia (dla rodzica)">⚙️</button>
 <button id="skip" class="hidden" title="Inne słowo (Delete)">🔄 Inne słowo</button>
@@ -118,6 +149,7 @@ select{max-width:100%;margin-top:6px}
     <button class="game" data-mode="math" style="background:#f4a7b9"><span class="ico">➕</span>Dodawanie<span class="num">klawisz 4</span></button>
     <button class="game" data-mode="spell" style="background:#cdb4f6"><span class="ico">✍️</span>Ortografia<span class="num">klawisz 5</span></button>
     <button class="game" data-mode="dict" style="background:#ffc8a2"><span class="ico">📜</span>Dyktando<span class="num">klawisz 6</span></button>
+    <button class="game" data-mode="keys" style="background:#a8e6cf"><span class="ico">⌨️</span>Klawiatura<span class="num">klawisz 7</span></button>
   </div>
   <p class="warn voicewarn hidden">Nie znaleziono polskiego głosu – słowa będą czytane z obcym akcentem. Na Androidzie: Ustawienia → Zamiana tekstu na mowę → silnik Google, język polski. Na Windowsie: Ustawienia → Czas i język → Mowa → Dodaj głosy → polski.</p>
 </div>
@@ -162,9 +194,10 @@ select{max-width:100%;margin-top:6px}
     <b>Swobodne pisanie:</b> litery – pisanie · Spacja – przeczytaj ostatnie słowo · Enter – przeczytaj wszystko · Backspace – cofnij · Delete – wyczyść<br>
     <b>Zadania:</b> litery – pisanie · Enter – powtórz polecenie · Spacja – przeczytaj, co już napisane · Backspace – cofnij · Delete – inne słowo<br>
     <b>Czytanie:</b> Enter lub Spacja – zacznij czytać (mikrofon słucha do 8 sekund) · Tab – aplikacja czyta słowo · Backspace lub Delete – inne słowo<br>
-    <b>W każdej grze:</b> Esc lub przycisk „⟵ Gry” – powrót do wyboru gry. W menu: klawisze 1–6 wybierają grę.<br>
+    <b>W każdej grze:</b> Esc lub przycisk „⟵ Gry” – powrót do wyboru gry. W menu: klawisze 1–7 wybierają grę.<br>
     <b>Dodawanie:</b> cyfry – wynik · Enter – sprawdź · Tab – powtórz pytanie · Delete – inne zadanie<br>
     <b>Dyktando:</b> aplikacja czyta zdanie, a potem kolejne fragmenty; następny fragment czyta sama, gdy dziecko napisze poprzedni · Tab – powtórz fragment · Enter – powtórz zdanie, a na końcu sprawdź · → – następny fragment. Pisze się z wielkimi literami i interpunkcją. Tekst zapisuje się na bieżąco (Esc nie kasuje). Teksty: Zintegrowana Platforma Edukacyjna (zpe.gov.pl), licencje CC BY.<br>
+    <b>Klawiatura:</b> 6 poziomów – Znajdź literę (podpowiedź po 3 s albo po błędzie), środkowy rząd, górny rząd, wszystkie litery, polskie litery (prawy Alt), wielkie litery (Shift). Podświetlony klawisz i kolor palca. Enter – posłuchaj · Delete – inne ćwiczenie. Słowa z list gier Napisz słowo i Ortografia.<br>
     <b>Ortografia:</b> litery – pisanie · Enter – sprawdź · Tab – powtórz słowo · Delete – inne słowo. Słowa, z którymi dziecko ma kłopot, wracają częściej.<br>
     Po 2 błędach z rzędu aplikacja mówi, jakiej litery szukać. Po 5 napisanych słowach jest pochwała i runda zaczyna się od nowa na tym samym poziomie.<br>
     Polskie litery (ą, ę, ł…) piszesz z prawym Alt, jeśli urządzenie ma ustawiony polski układ klawiatury.
@@ -278,10 +311,11 @@ function currentList(){return S.level==='custom'?parseWords(S.words):parseWords(
 /* ---------- rysowanie ---------- */
 function span(cls,txt,color){const s=document.createElement('span');s.className='ch '+cls;s.textContent=txt;if(color)s.style.color=color;return s;}
 function render(){
-  const isDict=started&&S.mode==='dict';
-  $('#dict').classList.toggle('hidden',!isDict);
-  ['#word','#prompt','#pattern'].forEach(q=>$(q).classList.toggle('hidden',isDict));
+  const isDict=started&&S.mode==='dict',isKb=started&&S.mode==='keys';
+  $('#dict').classList.toggle('hidden',!isDict);$('#kb').classList.toggle('hidden',!isKb);
+  ['#word','#prompt','#pattern'].forEach(q=>$(q).classList.toggle('hidden',isDict||isKb));
   if(isDict){dictRender();return;}
+  if(isKb){kbRender();return;}
   const w=$('#word');w.innerHTML='';
   if(S.mode==='free'){
     [...text].forEach((c,i)=>{
@@ -340,6 +374,7 @@ function render(){
     $('#status').innerHTML=st;
   }
   popLast=false;
+  $('#skip').textContent='🔄 Inne słowo';
   $('#skip').classList.toggle('hidden',!(started&&!RW.active&&['task','read','math','spell'].includes(S.mode)&&target));
 }
 
@@ -534,9 +569,10 @@ function skipWord(){
   else if(S.mode==='task')newTask();
   else if(S.mode==='math')newMath();
   else if(S.mode==='spell')newSpell();
+  else if(S.mode==='keys')kbNew();
 }
 $('#skip').addEventListener('click',e=>{e.currentTarget.blur();skipWord();});
-function nextTask(){if(!started)return;if(S.mode==='dict')dictShowList();else if(S.mode==='read')newRead();else if(S.mode==='math')newMath();else if(S.mode==='spell')newSpell();else newTask();}
+function nextTask(){if(!started)return;if(S.mode==='keys')kbNew();else if(S.mode==='dict')dictShowList();else if(S.mode==='read')newRead();else if(S.mode==='math')newMath();else if(S.mode==='spell')newSpell();else newTask();}
 function taskKey(k){
   if(k==='Delete'){skipWord();return;}
   if(busy||!target)return;
@@ -992,6 +1028,174 @@ function dictKey(k){
   dictAdvCheck();
 }
 
+/* ---------- nauka pisania na klawiaturze ---------- */
+// rysunek klawiatury (układ polski programisty = QWERTY), kolory palców jak w nauce pisania dziesięcioma palcami
+const KB_ROWS=[
+  ['`','1','2','3','4','5','6','7','8','9','0','-','=',['Backspace',2,'⌫']],
+  [['Tab',1.5,'Tab'],'q','w','e','r','t','y','u','i','o','p','[',']',['\\',1.5]],
+  [['Caps',1.8,'Caps'],'a','s','d','f','g','h','j','k','l',';',"'",['Enter',2.2,'Enter']],
+  [['ShiftL',2.3,'Shift'],'z','x','c','v','b','n','m',',','.','/',['ShiftR',2.7,'Shift']],
+  [['Ctrl',1.5,'Ctrl'],['Alt',1.6,'Alt'],[' ',8.3,'spacja'],['AltGr',2,'prawy Alt'],['CtrlR',1.6,'Ctrl']]
+];
+const FINGERS={L5:'lewy mały',L4:'lewy serdeczny',L3:'lewy środkowy',L2:'lewy wskazujący',R2:'prawy wskazujący',R3:'prawy środkowy',R4:'prawy serdeczny',R5:'prawy mały',T:'kciuk'};
+const FCOL={L5:'#ffb3c6',L4:'#ffd6a5',L3:'#fdf0a0',L2:'#b9f0b4',R2:'#b9f0b4',R3:'#fdf0a0',R4:'#ffd6a5',R5:'#ffb3c6',T:'#cfe1ff'};
+const KF={};
+[['L5','`1qaz',['Tab','Caps','ShiftL','Ctrl']],['L4','2wsx'],['L3','3edc'],['L2','45rtfgvb'],['R2','67yuhjnm'],['R3','8ik,'],['R4','9ol.'],
+ ['R5',"0-=p[]\\;'/",['Enter','Backspace','ShiftR','CtrlR']],['T','',[' ','Alt','AltGr']]].forEach(([f,ch,extra])=>{[...ch].forEach(c=>KF[c]=f);(extra||[]).forEach(k=>KF[k]=f);});
+const KB_PL={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'x','ż':'z'};
+const KB_PL_ON={a:'ą',c:'ć',e:'ę',l:'ł',n:'ń',o:'ó',s:'ś',x:'ź',z:'ż'};
+// jakie klawisze trzeba wcisnąć, żeby napisać znak
+function kbKeys(ch){
+  let c=ch.toLowerCase();const mods=[];
+  if(KB_PL[c]){mods.push('AltGr');c=KB_PL[c];}
+  if(ch!==ch.toLowerCase())mods.unshift(KF[c]&&KF[c][0]==='L'?'ShiftR':'ShiftL');
+  return {base:c,mods};
+}
+const KB_LEVELS=[
+  {name:'Znajdź literę',note:'aplikacja mówi literę – znajdź ją na klawiaturze'},
+  {name:'Środkowy rząd',note:'palce na A S D F i J K L – ćwiczenia z literami'},
+  {name:'Górny rząd',note:'Q W E R T Y U I O P i środkowy rząd'},
+  {name:'Wszystkie litery',note:'słowa bez polskich znaków'},
+  {name:'Polskie litery',note:'prawy Alt + litera: ą ę ó ś ć ń ł ż ź'},
+  {name:'Wielkie litery',note:'Shift drugą ręką + litera'}
+];
+let kbView='list',kbSel=0,kbT='',kbPos=0,kbMiss=0,kbHint=false,kbHintT=0,kbFlash='',kbBusy=false,kbLast='';
+let KB_WORDS=null;
+function kbWords(){
+  if(KB_WORDS)return KB_WORDS;
+  const all=[...new Set([...LEVELS.flatMap(L=>parseWords(L.words).map(o=>o.w)),...SPELL_WORDS])];
+  const only=set=>all.filter(w=>[...w].every(c=>set.includes(c)));
+  KB_WORDS={top:only('asdfghjklqwertyuiop'),all:only('asdfghjklqwertyuiopzxcvbnm'),pl:all.filter(w=>/[ąćęłńóśźż]/.test(w)&&w.length<=9)};
+  return KB_WORDS;
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// grupy liter do ćwiczeń (jak w klasycznych kursach pisania): fjf dkd sls…
+function kbDrill(letters,n){
+  const g=[];for(let i=0;i<n;i++){const a=pick(letters),b=pick(letters);g.push(Math.random()<0.5?a+b+a:a+a+b+(Math.random()<0.5?b:''));}
+  return g.join(' ');
+}
+function kbNew(){
+  document.body.classList.remove('success');
+  const W=kbWords(),lv=S.kbLevel||0;let t='';
+  do{
+    if(lv===0)t=Array.from({length:5},()=>pick('abcdefghijklmnoprstuwyz')).join(' ');
+    else if(lv===1)t=kbDrill('asdfghjkl',3);
+    else if(lv===2)t=Math.random()<0.5?pick(W.top)+' '+pick(W.top):kbDrill('qwertyuiop'+'asdfghjkl',2)+' '+pick(W.top);
+    else if(lv===3)t=pick(W.all)+' '+pick(W.all);
+    else if(lv===4)t=pick(W.pl)+' '+pick(W.pl);
+    else{const a=pick(W.all),b=pick(W.all);t=a[0].toUpperCase()+a.slice(1)+' '+b[0].toUpperCase()+b.slice(1);}
+  }while(t===kbLast);
+  kbLast=kbT=t;kbPos=0;kbMiss=0;kbBusy=false;kbFlash='';
+  kbView='play';render();kbStepStart();
+  if(lv===0)say(kbT[0].toUpperCase());
+  else if(lv>=3)say('Napisz: '+kbT);
+}
+// podpowiedź (podświetlony klawisz): od razu, a przy „Znajdź literę” – po 3 sekundach albo po błędzie
+function kbStepStart(){
+  clearTimeout(kbHintT);
+  kbHint=(S.kbLevel||0)!==0;
+  if(!kbHint)kbHintT=setTimeout(()=>{kbHint=true;render();},3000);
+  render();
+}
+function kbOk(c,k){
+  if(c===k)return true;
+  // na poziomach bez wielkich liter wielkość nie ma znaczenia (włączony Caps Lock nie przeszkadza)
+  return (S.kbLevel||0)<5&&c.toLowerCase()===k.toLowerCase();
+}
+function kbKey(k){
+  if(kbView==='list'){
+    if(k==='ArrowDown'){kbSel=Math.min(KB_LEVELS.length-1,kbSel+1);render();}
+    else if(k==='ArrowUp'){kbSel=Math.max(0,kbSel-1);render();}
+    else if(/^[1-6]$/.test(k)){kbSel=+k-1;render();}
+    else if(k==='Enter'||k===' '){S.kbLevel=kbSel;S.progress=0;save();kbNew();}
+    return;
+  }
+  if(k==='Delete'){if(!kbBusy)kbNew();return;}
+  if(kbBusy)return;
+  if(k==='Enter'||k==='Tab'){
+    if((S.kbLevel||0)===0)say(kbT[kbPos].toUpperCase());else if(S.kbLevel>=3)say('Napisz: '+kbT);
+    return;
+  }
+  if(k.length!==1)return;
+  const c=kbT[kbPos];
+  if(kbOk(c,k)){
+    kbPos++;kbMiss=0;kbFlash='';popLast=true;
+    if(kbPos>=kbT.length){kbWin();return;}
+    kbStepStart();
+    if((S.kbLevel||0)===0&&kbT[kbPos]===' '){kbPos++;kbStepStart();say(kbT[kbPos].toUpperCase());}
+  }else{
+    kbMiss++;buzz();kbFlash=k;kbHint=true;render();
+    setTimeout(()=>{if(kbFlash===k){kbFlash='';render();}},600);
+    if(kbMiss>=2&&kbMiss%2===0)setTimeout(()=>say(kbSayChar(c)),300);
+  }
+}
+function kbSayChar(c){
+  if(c===' ')return 'Spacja';
+  const {base,mods}=kbKeys(c);
+  let t='';
+  if(mods.includes('AltGr'))t+='Prawy Alt i ';
+  if(mods.some(m=>m.startsWith('Shift')))t+='Shift i ';
+  return t+'litera '+base.toUpperCase()+'. Palec: '+FINGERS[KF[base]]+'.';
+}
+async function kbWin(){
+  kbBusy=true;clearTimeout(kbHintT);document.body.classList.add('success');
+  S.progress++;const full=S.progress>=PER_LEVEL;save();render();chime();
+  await sleep(450);if(!started)return;
+  await say((S.kbLevel||0)>=3?'Brawo! '+kbT:'Brawo!');
+  if(full){
+    await sleep(300);fanfare();await sleep(800);if(!started)return;
+    await say('Brawo! Udało się! Pięć ćwiczeń na klawiaturze.');
+    S.progress=0;save();if(!started)return;openReward();return;
+  }
+  await sleep(700);if(started&&S.mode==='keys')kbNew();
+}
+function kbBoardHtml(){
+  const c=kbView==='play'?kbT[kbPos]:null;
+  const need=c!=null&&kbHint?kbKeys(c):null;
+  const on=new Set(need?[need.base,...need.mods]:[]);
+  const showPl=(S.kbLevel||0)>=4;
+  let flashK=null;if(kbFlash){flashK=kbKeys(kbFlash).base;}
+  return KB_ROWS.map(r=>'<div class="krow">'+r.map(k=>{
+    const [id,w,lab]=Array.isArray(k)?k:[k,1,k.toUpperCase()];
+    const f=KF[id];
+    const cls='key'+(on.has(id)?' on':'')+(flashK===id?' bad':'')+(id==='f'||id==='j'?' bump':'');
+    const pl=showPl&&KB_PL_ON[id]?'<i>'+KB_PL_ON[id]+'</i>':'';
+    return '<div class="'+cls+'" style="flex:'+w+';background:'+(f?FCOL[f]:'#eee')+'">'+esc(lab||id)+pl+'</div>';
+  }).join('')+'</div>').join('');
+}
+function kbRender(){
+  const L=$('#kbList'),P=$('#kbPlay');
+  L.classList.toggle('hidden',kbView!=='list');P.classList.toggle('hidden',kbView!=='play');
+  $('#skip').classList.toggle('hidden',!(kbView==='play'&&!RW.active));$('#skip').textContent='🔄 Inne ćwiczenie';
+  if(kbView==='list'){
+    $('#status').innerHTML='Klawiatura';
+    L.innerHTML='<h2>Pisanie na klawiaturze</h2><p class="dnote">↑ ↓ – wybierz · Enter – zacznij</p>'+
+      KB_LEVELS.map((v,i)=>'<div class="drow'+(i===kbSel?' on':'')+'" data-i="'+i+'"><span class="dn">'+(i+1)+'</span><span class="dt">'+v.name+'<small>'+v.note+'</small></span></div>').join('')+'';
+    L.querySelectorAll('.drow').forEach(r=>r.onclick=()=>{kbSel=+r.dataset.i;kbKey('Enter');});
+    return;
+  }
+  let st=KB_LEVELS[S.kbLevel||0].name+' ';for(let i=0;i<PER_LEVEL;i++)st+='<span class="dot'+(i<S.progress?' on':'')+'"></span>';
+  $('#status').innerHTML=st;
+  const T=$('#kbText');T.innerHTML='';
+  [...kbT].forEach((c,i)=>{
+    const s=document.createElement('span');
+    s.className='kc'+(i<kbPos?' done':i===kbPos?' cur':'')+(c===' '?' sp':'')+(i===kbPos-1&&popLast?' pop':'');
+    s.textContent=c===' '?'\u00a0':((S.kbLevel||0)===0?disp(c):c);T.appendChild(s);
+  });
+  const c=kbT[kbPos];
+  let fh='';
+  if(c!=null&&kbHint){
+    const {base,mods}=kbKeys(c);const f=KF[base];
+    fh='<span class="fdot" style="background:'+FCOL[f]+'"></span>'+(c===' '?'spacja – ':'')+FINGERS[f];
+    if(mods.includes('AltGr'))fh+=' + prawy Alt (kciuk)';
+    const sh=mods.find(m=>m.startsWith('Shift'));if(sh)fh+=' + '+(sh==='ShiftR'?'prawy':'lewy')+' Shift ('+(sh==='ShiftR'?'prawy':'lewy')+' mały)';
+  }
+  $('#kbFinger').innerHTML=fh||'&nbsp;';
+  $('#kbBoard').innerHTML=kbBoardHtml();
+  $('#kbKeys').innerHTML=(S.kbLevel||0)===0?'<b>Enter</b> – powtórz literę · Delete – inne litery':'<b>Enter</b> – posłuchaj · Delete – inne ćwiczenie';
+  popLast=false;
+}
+
 /* ---------- nagroda: owieczka zbiera kwiatki ---------- */
 const RW={active:false,phase:'intro',raf:0,last:0,t:0,dur:40,score:0,objs:[],parts:[],clouds:[],sheep:null,speed:0,dist:0,nextAt:0,inv:0,scroll:0,endReady:false};
 const cv=$('#reward'),cx=cv.getContext('2d');
@@ -1220,7 +1424,8 @@ function showMenu(){
   if(hasTTS)speechSynthesis.cancel();
   document.body.classList.remove('success');
   text='';target='';typed='';heardShow='';clearTimeout(dAdvT);
-  $('#dict').classList.add('hidden');['#word','#prompt','#pattern'].forEach(q=>$(q).classList.remove('hidden'));
+  clearTimeout(kbHintT);kbView='list';
+  $('#dict').classList.add('hidden');$('#kb').classList.add('hidden');['#word','#prompt','#pattern'].forEach(q=>$(q).classList.remove('hidden'));
   $('#home').classList.add('hidden');$('#skip').classList.add('hidden');$('#start').classList.remove('hidden');
   $('#word').innerHTML='';$('#prompt').textContent='';$('#pattern').textContent='';$('#status').innerHTML='';
 }
@@ -1233,6 +1438,7 @@ function restartMode(greet){
   else if(S.mode==='read')newRead();
   else if(S.mode==='math')newMath();
   else if(S.mode==='spell')newSpell();
+  else if(S.mode==='keys'){kbView='list';kbSel=S.kbLevel||0;render();if(greet)say('Pisanie na klawiaturze. Wybierz poziom strzałkami i naciśnij Enter.');}
   else if(S.mode==='dict'){dictShowList();if(greet)say('Dyktando. Wybierz tekst strzałkami i naciśnij Enter.');}
   else{render();if(greet)say('Pisz literki!');}
 }
@@ -1250,14 +1456,15 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!(e.getModifierState&&e.getModifierState('AltGraph')))return;
   if(isRepeat&&e.key!=='Backspace'){e.preventDefault();return;}
   if(!started){
-    const m={'1':'free','2':'task','3':'read','4':'math','5':'spell','6':'dict'}[e.key];
+    const m={'1':'free','2':'task','3':'read','4':'math','5':'spell','6':'dict','7':'keys'}[e.key];
     if(m){e.preventDefault();start(m);}
     return;
   }
   if(e.key==='Escape'){e.preventDefault();showMenu();return;}
   if(RW.active){e.preventDefault();rewardKey(e.key);return;}
-  if(e.key.length===1||['Enter','Backspace','Tab','Delete',' '].includes(e.key)||(S.mode==='dict'&&e.key.startsWith('Arrow')))e.preventDefault();
+  if(e.key.length===1||['Enter','Backspace','Tab','Delete',' '].includes(e.key)||((S.mode==='dict'||S.mode==='keys')&&e.key.startsWith('Arrow')))e.preventDefault();
   if(S.mode==='dict'){dictKey(e.key);return;}
+  if(S.mode==='keys'){kbKey(e.key);return;}
   if(S.mode==='free')freeKey(e.key);else if(S.mode==='read')readKey(e.key);else if(S.mode==='math')mathKey(e.key);else if(S.mode==='spell')spellKey(e.key);else taskKey(e.key);
 });
 
