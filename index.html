@@ -54,6 +54,36 @@ select{max-width:100%;margin-top:6px}
 .note{color:#777;font-size:14px;line-height:1.45}
 .warn{color:var(--bad);font-size:15px}
 .hidden{display:none!important}
+#dict{width:min(1150px,95vw);display:flex;flex-direction:column;gap:1.4vh;max-height:100%;min-height:0}
+#dList,#dWrite,#dSum{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+#dict h2{margin:0;font-size:clamp(22px,3.2vw,36px);text-align:center}
+.dnote{color:#8a8296;font-size:clamp(14px,1.8vw,18px);text-align:center;margin:0}
+.drow{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:16px;background:#fff;cursor:pointer;font-size:clamp(17px,2.2vw,24px);border:3px solid transparent}
+.drow.on{border-color:#ffb703;background:#fff4d6}
+.drow .dn{font-weight:700;color:#a59db3;min-width:1.5em}
+.drow .dt{flex:1;display:flex;flex-direction:column}.drow .dt small{color:#8a8296;font-size:.7em}
+.drow .ds{color:#2a9d8f;font-size:.75em;text-align:right}
+#dList{overflow:auto;padding:4px}
+#dTitle{font-size:clamp(18px,2.4vw,28px);font-weight:700;text-align:center;color:#6d6678}
+#dText{background:#fff;border-radius:18px;padding:16px 22px;font-size:clamp(20px,2.8vw,34px);line-height:1.55;min-height:36vh;max-height:50vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+#dText .caret{display:inline-block;width:.08em;height:1.1em;background:#2b2a33;vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#dHelp{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:clamp(14px,1.8vw,19px);color:#4a4553}
+#dHelp kbd,.dkeys b{display:inline-block;background:#efe6d6;border-radius:7px;padding:1px 7px;font:inherit;font-weight:700}
+.dkeys{font-size:clamp(13px,1.6vw,17px);color:#8a8296;text-align:center}
+.dsrc,#dSrc{font-size:12px;color:#a59db3;text-align:center;margin:0}.dsrc a,#dSrc a{color:inherit}
+.dcount{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:clamp(15px,2vw,21px)}
+.dcount span{padding:4px 12px;border-radius:12px;font-weight:700}
+.dcount .co{background:#ffe1c2}.dcount .cp{background:#e6d9ff}.dcount .cl{background:#e6e6ee;font-weight:400}
+.dsum{background:#fff;border-radius:18px;padding:14px 20px;font-size:clamp(18px,2.4vw,28px);line-height:2.3;overflow:auto;max-height:48vh}
+.dsum rt{font-size:.55em;color:#8a8296;text-decoration:line-through}
+.dsum .eo{background:#ffe1c2;border-radius:6px;padding:0 3px}
+.dsum .el{background:#e6e6ee;border-radius:6px;padding:0 3px}
+.dsum .el.miss{text-decoration:underline dotted;color:#8a8296}
+.dsum .el.x,.ep.x{text-decoration:line-through;color:#a59db3}
+.ep{background:#e6d9ff;border-radius:4px;padding:0 3px;font-weight:700}
+#dSum .big{align-self:center;font-size:clamp(22px,3.5vw,36px);margin:.2em 0}
+
 </style>
 </head>
 <body>
@@ -63,6 +93,17 @@ select{max-width:100%;margin-top:6px}
   <div id="prompt"></div>
   <div id="pattern"></div>
   <div id="word"></div>
+  <div id="dict" class="hidden">
+    <div id="dList"></div>
+    <div id="dWrite" class="hidden">
+      <div id="dTitle"></div>
+      <div id="dText"></div>
+      <div id="dHelp"><span>Wielka litera: <kbd>Shift</kbd> + litera</span><span>Polskie litery: <kbd>prawy Alt</kbd> + a e o s c n l z x → ą ę ó ś ć ń ł ż ź</span><span>Wielka polska litera: <kbd>Shift</kbd> + <kbd>prawy Alt</kbd> + litera</span></div>
+      <div class="dkeys" id="dKeys"></div>
+      <p id="dSrc"></p>
+    </div>
+    <div id="dSum" class="hidden"></div>
+  </div>
 </div>
 <button id="gear" title="Ustawienia (dla rodzica)">⚙️</button>
 <button id="skip" class="hidden" title="Inne słowo (Delete)">🔄 Inne słowo</button>
@@ -76,6 +117,7 @@ select{max-width:100%;margin-top:6px}
     <button class="game" data-mode="read" style="background:#b8e0a8"><span class="ico">📖</span>Czytanie<span class="num">klawisz 3</span></button>
     <button class="game" data-mode="math" style="background:#f4a7b9"><span class="ico">➕</span>Dodawanie<span class="num">klawisz 4</span></button>
     <button class="game" data-mode="spell" style="background:#cdb4f6"><span class="ico">✍️</span>Ortografia<span class="num">klawisz 5</span></button>
+    <button class="game" data-mode="dict" style="background:#ffc8a2"><span class="ico">📜</span>Dyktando<span class="num">klawisz 6</span></button>
   </div>
   <p class="warn voicewarn hidden">Nie znaleziono polskiego głosu – słowa będą czytane z obcym akcentem. Na Androidzie: Ustawienia → Zamiana tekstu na mowę → silnik Google, język polski. Na Windowsie: Ustawienia → Czas i język → Mowa → Dodaj głosy → polski.</p>
 </div>
@@ -120,8 +162,9 @@ select{max-width:100%;margin-top:6px}
     <b>Swobodne pisanie:</b> litery – pisanie · Spacja – przeczytaj ostatnie słowo · Enter – przeczytaj wszystko · Backspace – cofnij · Delete – wyczyść<br>
     <b>Zadania:</b> litery – pisanie · Enter – powtórz polecenie · Spacja – przeczytaj, co już napisane · Backspace – cofnij · Delete – inne słowo<br>
     <b>Czytanie:</b> Enter lub Spacja – zacznij czytać (mikrofon słucha do 8 sekund) · Tab – aplikacja czyta słowo · Backspace lub Delete – inne słowo<br>
-    <b>W każdej grze:</b> Esc lub przycisk „⟵ Gry” – powrót do wyboru gry. W menu: klawisze 1–5 wybierają grę.<br>
+    <b>W każdej grze:</b> Esc lub przycisk „⟵ Gry” – powrót do wyboru gry. W menu: klawisze 1–6 wybierają grę.<br>
     <b>Dodawanie:</b> cyfry – wynik · Enter – sprawdź · Tab – powtórz pytanie · Delete – inne zadanie<br>
+    <b>Dyktando:</b> aplikacja czyta zdanie, a potem kolejne fragmenty; następny fragment czyta sama, gdy dziecko napisze poprzedni · Tab – powtórz fragment · Enter – powtórz zdanie, a na końcu sprawdź · → – następny fragment. Pisze się z wielkimi literami i interpunkcją. Tekst zapisuje się na bieżąco (Esc nie kasuje). Teksty: Zintegrowana Platforma Edukacyjna (zpe.gov.pl), licencje CC BY.<br>
     <b>Ortografia:</b> litery – pisanie · Enter – sprawdź · Tab – powtórz słowo · Delete – inne słowo. Słowa, z którymi dziecko ma kłopot, wracają częściej.<br>
     Po 2 błędach z rzędu aplikacja mówi, jakiej litery szukać. Po 5 napisanych słowach jest pochwała i runda zaczyna się od nowa na tym samym poziomie.<br>
     Polskie litery (ą, ę, ł…) piszesz z prawym Alt, jeśli urządzenie ma ustawiony polski układ klawiatury.
@@ -235,6 +278,10 @@ function currentList(){return S.level==='custom'?parseWords(S.words):parseWords(
 /* ---------- rysowanie ---------- */
 function span(cls,txt,color){const s=document.createElement('span');s.className='ch '+cls;s.textContent=txt;if(color)s.style.color=color;return s;}
 function render(){
+  const isDict=started&&S.mode==='dict';
+  $('#dict').classList.toggle('hidden',!isDict);
+  ['#word','#prompt','#pattern'].forEach(q=>$(q).classList.toggle('hidden',isDict));
+  if(isDict){dictRender();return;}
   const w=$('#word');w.innerHTML='';
   if(S.mode==='free'){
     [...text].forEach((c,i)=>{
@@ -489,7 +536,7 @@ function skipWord(){
   else if(S.mode==='spell')newSpell();
 }
 $('#skip').addEventListener('click',e=>{e.currentTarget.blur();skipWord();});
-function nextTask(){if(!started)return;if(S.mode==='read')newRead();else if(S.mode==='math')newMath();else if(S.mode==='spell')newSpell();else newTask();}
+function nextTask(){if(!started)return;if(S.mode==='dict')dictShowList();else if(S.mode==='read')newRead();else if(S.mode==='math')newMath();else if(S.mode==='spell')newSpell();else newTask();}
 function taskKey(k){
   if(k==='Delete'){skipWord();return;}
   if(busy||!target)return;
@@ -679,6 +726,270 @@ function readKey(k){
     if(listening&&dict)dict.stop();
     newRead();
   }
+}
+
+/* ---------- dyktando ---------- */
+// teksty: ćwiczenia ortograficzne i interpunkcyjne z Zintegrowanej Platformy Edukacyjnej (zpe.gov.pl),
+// odtworzone z odpowiedzi w ćwiczeniach interaktywnych; licencje CC BY – przy każdym tekście autor i źródło
+const DICT_TEXTS=[
+  {"id": "morze", "t": "Żubr grzecznie żuje dojrzałą porzeczkę, czyli o rz i ż", "z": "rz, ż", "a": "Learnetic SA", "l": "CC BY 4.0", "lesson": "Żubr grzecznie żuje dojrzałą porzeczkę, czyli o rz i ż", "u": "https://zpe.gov.pl/b/PeSB7W7oc", "m": "", "x": "Nad brzegiem morza można spędzać czas na leżeniu na plaży, marzeniu o niebieskich migdałach. Młodzież korzysta z kąpieli, a starsi plażują na leżakach. Maluchy wygrzebują piasek i tworzą babki albo przelewają wodę wiaderkiem. Nieważny wiek, każdy spędza czas na przyjemnościach."},
+  {"id": "zyrafa", "t": "Ortograficzne przygody z żyrafą Żanetą", "z": "rz, ż", "a": "Learnetic SA", "l": "CC BY 4.0", "lesson": "Ortograficzne przygody z żyrafą Żanetą", "u": "https://zpe.gov.pl/b/PwrbnEsfD", "m": "", "x": "Żyrafa to najwyższe zwierzę lądowe, mierzące zazwyczaj powyżej 5 metrów wysokości. Posiada ono niespotykane proporcje ciała – małą głowę, duże oczy otoczone gęstymi rzęsami, długą szyję, niewielki tułów i bardzo długie nogi. Przysmakami żyrafy są liście, kora drzew, małe krzewy, trawa, a także różne rodzaje owoców. Zwierzę to śpi i odpoczywa przeważnie na stojąco. Żyje w stadach obejmujących kilkanaście, a czasem kilkadziesiąt osobników. Żyrafy mogą dożywać na wolności do 25 lat."},
+  {"id": "halny", "t": "Mucha choruje, hiena harcuje, czyli o ch i h", "z": "ch, h", "a": "Learnetic SA", "l": "CC BY 4.0", "lesson": "Mucha choruje, hiena harcuje, czyli o ch i h", "u": "https://zpe.gov.pl/b/PydWNSDqz", "m": "", "x": "Od kilku dni wieje halny wiatr. Przed wiekami nasze wojska słynęły z oddziałów husarii. Czasami błahy powód wystarczy do kłótni. Na studiach humanistycznych kształcą się m.in. nauczyciele języka polskiego. Pomoc humanitarna jest dostarczana najbardziej potrzebującym. Każde dziecko powinno mieć warunki do harmonijnego rozwoju. Hulaj dusza, piekła nie ma! – to znane powiedzenie, zgodnie z którym można bawić się bez umiaru."},
+  {"id": "wakacje", "t": "Głoski nosowe i ustne", "z": "ą, ę, om, on", "a": "Learnetic SA", "l": "CC BY 4.0", "lesson": "Głoski nosowe i ustne", "u": "https://zpe.gov.pl/b/Po1nGal3r", "m": "", "x": "Tego lata część wakacji spędziłam z rodzicami i bratem nad morzem. Bardzo chcieliśmy tam pojechać już od długiego czasu. Zamiast wynajmować pokój w hotelu, postanowiliśmy zabrać dwa namioty, aby nocować pod gołym niebem. Wybraliśmy strzeżony kemping tuż przy plaży. Słońce świeciło mocno przez cały czas naszego pobytu, ale pamiętaliśmy o stosowaniu kremów z filtrem. Codziennie chodziliśmy na lody i spacerowaliśmy po drewnianym molo. To była najlepsza wycieczka w moim życiu!"},
+  {"id": "polska", "t": "Urodziny Ojczyzny", "z": "wielka litera", "a": "Contentplus.pl sp. z o.o.", "l": "CC BY 3.0", "lesson": "Urodziny Ojczyzny", "u": "https://zpe.gov.pl/b/Pr4WePOYf", "m": "", "x": "Rzeczpospolita Polska to państwo leżące w Europie, nad Morzem Bałtyckim. Polska jest członkiem Unii Europejskiej oraz NATO. Graniczy od strony zachodniej z Niemcami, od południa z Czechami i Słowacją, a od wschodu z Ukrainą, Białorusią, Litwą i Rosją. Godłem Polski jest Orzeł Biały na czerwonym tle. Flaga ma barwę białą i czerwoną. Hymnem narodowym jest „Mazurek Dąbrowskiego”."},
+  {"id": "odyseusz", "t": "Wędrówka śladami Odyseusza", "z": "ch, h", "a": "Learnetic SA", "l": "CC BY 4.0", "lesson": "Wędrówka śladami Odyseusza", "u": "https://zpe.gov.pl/b/P11wsZdsl", "m": "", "x": "Podczas drogi powrotnej do Itaki na Odyseusza i jego towarzyszy czyhały liczne niebezpieczeństwa. Na Morzu Egejskim zerwał się wicher, który pokierował statki do kraju Lotofagów. Kilku towarzyszy skosztowało rosnących tam kwiatów lotosu i chciało już wracać do ojczyzny. Załoga Odyseusza przeżyła także chwile grozy, gdy została uwięziona w jaskini cyklopa Polifema. Niebezpieczna była również próba przepłynięcia cieśniny, którą zamieszkiwały dwa potwory morskie – Scylla i Charybda. Hart ducha nie opuszczał jednak Odyseusza i po dziesięciu latach bohaterowi udało się powrócić do domu."},
+  {"id": "diabel", "t": "Diabeł tkwi w szczegółach!", "z": "ó, u", "a": "Contentplus.pl sp. z o.o.", "l": "CC BY 3.0", "lesson": "Diabeł tkwi w szczegółach, czyli o ó i u", "u": "https://zpe.gov.pl/b/PK14PXLM0", "m": "", "x": "Wróżka Urszula obudziła się raniutko i przeciągnęła leniwie na swoim łóżku. Wkrótce przypomniała sobie jednak, że dzisiaj musi upiec tort urodzinowy dla królewny Różyczki. Szybko wstała, ubrała się w żółtą spódnicę i różową bluzkę w drobne kwiatuszki, skórzane buciki, wypiła ulubiony napój z cytrusów i już była gotowa. Wróżki nie są najlepszymi kucharkami, więc Urszula zajrzała do przepisu, który trzymała w garnuszku na drugiej półce od góry. Zgodnie z recepturą wrzuciła do dużej misy półtorej kostki masła, tuzin kurzych jaj, szklankę cukru i mnóstwo bakalii: orzechów, rodzynków, migdałów w najlepszym gatunku. Punktualnie o szóstej po południu przybyli zaproszeni goście. Usiedli przy nakrytym białym obrusem stole. Królewna trochę się spóźniła, ale zdążyła, zanim wniesiono polukrowany tort. Niektórzy goście zaczęli się częstować, ale uśmiech dziwnie szybko zastygał na ich twarzach. Gdy wróżka sama spróbowała swojego tortu, w zębach zazgrzytały jej skorupki jaj. Okrutny król płakał ze śmiechu, królewna chrupała torcik, a zawstydzona wróżka przyniosła kruche ciasteczka i słone paluszki."},
+  {"id": "bozenka", "t": "Urzekające rzęsy żaby Bożenki", "z": "rz, ż", "a": "Contentplus.pl sp. z o.o.", "l": "CC BY 3.0", "lesson": "Urzekające rzęsy żaby Bożenki, czyli o rz i ż", "u": "https://zpe.gov.pl/b/P1ccq8ij5", "m": "„po żerają” → „pożerają”; „podróżdo” → „podróż do”", "x": "Każdy wyobraża sobie, że smoki najchętniej pożerają grzeczne i potulne owieczki. W okolicach Żmigrodu żył jednak smok Grzegorz, któremu mdła baraninka po prostu zbrzydła. Poprosił zaprzyjaźnionego nietoperza o radę. Ten podpowiedział zmianę diety: świeże orzechy, ostre rzodkiewki, żytni chleb, a na deser żabki. Grzegorz uwierzył i wyruszył nazajutrz w podróż do Rzeszowa, ponieważ rzeszowskie żaby mają najznakomitszy smak. Rozejrzał się po okolicznych bagnach, trzcinach, łąkach i zatrzymał się na grząskich mokradłach. Już, już miał rzucić się na najbliżej skaczącą rzekotkę, gdy nagle dostrzegł jej urzekające rzęsy, kształtne usta i zgrabne nóżki. Zrozumiał, że pisane mu jest życie przy jej boku. Nieco strwożona żabka Bożenka zadrżała, ale przyjęła oświadczyny potężnego gada i pożegnała się ze swoimi mniej odważnymi towarzyszkami. Smok i żabka wiedli potem życie długie i szczęśliwe, bez burzliwych zdarzeń. Bożenka wprowadziła małżonkowi urozmaiconą dietę jarzynową, która zmieniła Grzegorza w porządnego jarosza."},
+  {"id": "hrabia", "t": "Hrabia i chińska herbata", "z": "ch, h", "a": "Contentplus.pl sp. z o.o.", "l": "CC BY 3.0", "lesson": "Hrabia i chińska herbata, czyli o ch i h", "u": "https://zpe.gov.pl/b/PbRjuwbC6", "m": "", "x": "Na Dalekim Wschodzie, chyba gdzieś w Chinach, mieszkał pewien hrabia Hieronim. Regularnie wzmacniał swoje drobne i chude ciało zieloną herbatą. Dzięki jej mocy zahartował swego ducha i stał się uosobieniem spokoju. Pewnego dnia, gdy słońce już zachodziło, przez chaszcze rosnące przy murze próbował przedrzeć się jakiś hultaj. Zahaczył przy tym o krzew różany i z powodu kolców narobił tyle hałasu, że z zamku wybiegli wszyscy goście. Chcieli zobaczyć, jaki chuligan niszczy wyhodowane z ogromnym trudem piękne rośliny. Nieszczęśnik chwiał się, jakby niedawno przeszedł jakąś groźną chorobę. Hrabia nigdy nie chciał sprawiać nikomu przykrości, więc powiedział: – Niech wszyscy pohamują swój gniew i nie wahają się pomóc potrzebującemu! Sam opatrzył przybysza i podał mu wyborną chińską herbatę. Zaskoczony jej harmonijnym smakiem gość wyjął chustkę i otarł łzy. Potem cicho rzekł, okazując skruchę: – Hrabio, przepraszam za najście, dziś odzyskałem dobry humor i uśmiechnąłem się po raz pierwszy od dawna. Jeśli dasz mi schronienie, zajmę się uprawą marchewki i rzodkiewki za codzienny łyk twojej wyśmienitej herbaty. Hieronim z ochotą przyjął chuligana na służbę i od tej pory wszystkie popołudnia spędzali razem przy filiżance złotego napoju. Cudowny napój odmienił charakter młodego ogrodnika."},
+  {"id": "harcerz", "t": "Historia małego harcerza", "z": "ch, h", "a": "Contentplus.pl sp. z o.o.", "l": "CC BY 3.0", "lesson": "Hałas z błahego powodu", "u": "https://zpe.gov.pl/b/PvVtlT3Cl", "m": "", "x": "Pewnego razu na zbiórkę zastępu druha Henryka przyszedł mały, schludnie ubrany chłopiec. Nie znał hasła, ale powiedział, że chce zostać harcerzem. Przy nosie cały czas trzymał chusteczkę higieniczną i wydawało się, że cicho płacze. Bolał go trochę brzuch, miał potężny katar, ale w ogóle się nie skarżył. Henryk poprosił swoich dwóch podopiecznych, aby zrobili malcowi herbatę i podnieśli go na duchu. Druhowie, chcąc jak najlepiej wypełnić zadanie, zaśpiewali wymyśloną przez siebie piosenkę: Kiedy spotykasz harcerza, nie tchórza, lecz bohatera, żaden huragan niestraszny ni upał ci nie doskwiera. Chłopcy hałasowali okrutnie, haniebnie fałszowali, ale cel osiągnęli – malec się uśmiechnął. Chyba wrócił mu dobry humor, bo odpowiedział bez wahania wierszykiem: Harcerz nie wie, co to strachy, lęku nie zna serce jego. Choćby przez Sahary piachy wciąż ochoczo pnie do swego. – Ale heca! Świetnie rymujesz – pochwalił malucha zastępowy. – Nadajesz się do naszego zastępu. Trzeba cię tylko trochę zahartować, żebyś tak nie chorował. – Hura! – huknęli pozostali i podrzucili hardego zucha do góry."},
+  {"id": "magellan", "t": "Niezwykły rejs", "z": "przecinki", "a": "Contentplus.pl sp. z o.o.", "l": "CC BY 3.0", "lesson": "Do czego służy przecinek?", "u": "https://zpe.gov.pl/b/P18FtHXo2", "m": "", "x": "Magellan pierwszy opłynął kulę ziemską. Historię jego wyprawy dookoła świata (1519–1522) czyta się niczym scenariusz sensacyjnego filmu. W czasie tej niezwykłej podróży miały miejsce i bunty załogi, i podstępne morderstwa, i krwawe walki z mieszkańcami egzotycznych wysp, i publiczne egzekucje. Wyprawa trwała trzy lata bez dwóch tygodni. Spośród pięciu statków, które wzięły w niej początkowo udział, powrócił jeden – „Victoria”. W rejs dookoła świata wypłynęło dwustu siedemdziesięciu ludzi, przeżyło szesnastu. Podczas wyprawy doszło do tego, że marynarze dziennie pili tylko szklankę brudnej, stęchłej wody, łapali szczury, których cena doszła do pół złotego dukata, a na koniec zaczęli zjadać bydlęce skóry do podwieszania żagli. Były one tak twarde, że musieli je moczyć w wodzie przez pięć dni, a potem piekli je w ogniu, żeby nadawały się do jedzenia. Ekspedycja przyniosła znaczne korzyści materialne. Przywiezione przez „Victorię” korzenie z wysp Oceanu Spokojnego pokryły wszelkie koszty wyprawy."},
+  {"id": "samuraj", "t": "Przecinek, kropka, myślnik, wykrzyknik, pytajnik... – co krok", "z": "interpunkcja", "a": "autor nieznany (ZPE)", "l": "CC BY 3.0", "lesson": "Przecinek, kropka, myślnik, wykrzyknik, pytajnik... – co krok", "u": "https://zpe.gov.pl/b/P1303rro0", "m": "", "x": "Po długim i bohaterskim życiu waleczny samuraj dotarł na tamten świat i został skierowany do raju. Był to człowiek bardzo ciekawski, zapytał więc, czy może rzucić okiem także na piekło. Anioł spełnił jego prośbę i zaprowadził go do piekła. Znaleźli się w ogromnym salonie, którego środek zajmował stół zastawiony obficie różnymi potrawami i kuszącymi smakołykami. Lecz siedzący wokół stołu biesiadnicy byli wychudzeni, bladzi i tak przypominali szkielety, że aż litość brała. – Jak to możliwe? – zapytał samuraj swego przewodnika. – Przecież mają tutaj tyle darów Bożych. – Widzisz, każdy dostaje dwie pałeczki, które mają służyć do jedzenia zamiast sztućców. Sęk w tym, że te pałeczki mają ponad metr długości i trzeba je koniecznie trzymać za sam koniec. Jedynie w ten sposób można wkładać sobie jedzenie do ust. Samuraj zadrżał, bo zobaczył, jak straszliwa kara dotknęła tych biedaków, którzy mimo wszelkich starań nie mogli włożyć do ust ani okruszynki. Nie chciał widzieć już nic więcej i poprosił, by szybko wrócili do raju. Tam czekała go niespodzianka. Raj był salonem identycznym jak piekło. Wokół takiego samego stołu tłoczyło się również wielu ludzi, a smakowite potrawy tak samo wspaniale wyglądały. Nie były to jedyne podobieństwa, wszyscy biesiadnicy mieli identyczne metrowe pałeczki, które należało uchwycić za koniec, by donieść jedzenie do ust. Istniała jedyna różnica, tutaj ludzie siedzący wokół stołu byli pełni radości i wyglądali na dobrze odżywionych. – Jak to możliwe? – zapytał samuraj. Anioł uśmiechnął się i wyjaśnił: – W piekle każdy stara się nabrać jedzenie i włożyć je do własnych ust, ponieważ przez całe życie myślał o sobie. Tutaj jest inaczej, każdy chwyta pokarm pałeczkami, a potem niesie go do ust sąsiada siedzącego naprzeciwko. Raj i piekło są w twoich rękach. Już dzisiaj."}
+];
+const LIC_URL={'CC BY 3.0':'https://creativecommons.org/licenses/by/3.0/pl/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/deed.pl'};
+let dView='list',dSel=0,dCur=null,dSents=[],dChunks=[],dSi=0,dCi=0,dTyped='',dEnd=false,dRes=null,dSaveT=0,dAdvT=0,dSpeaking=false;
+const isWordTok=x=>/[\p{L}\d]/u.test(x);
+const wcount=t=>t.split(/\s+/).filter(isWordTok).length;
+// podział na zdania: po . ! ? … gdy dalej jest wielka litera, cudzysłów albo myślnik dialogu
+function dictSplit(t){
+  const out=[];const re=/[.!?…]+[”"]?\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ„"]|[–-]\s+[A-ZĄĆĘŁŃÓŚŹŻ])/g;let st=0,m;
+  while((m=re.exec(t))){out.push(t.slice(st,m.index+m[0].length).trim());st=m.index+m[0].length;}
+  if(st<t.length)out.push(t.slice(st).trim());
+  return out.filter(Boolean);
+}
+// fragmenty zdania do dyktowania: po przecinkach, myślnikach itp., 3–8 wyrazów
+const BEFORE=/^(i|a|ale|oraz|lub|albo|że|żeby|aby|bo|gdy|kiedy|jakby|który|która|które|którego|której|w|we|z|ze|na|do|przy|za|od|po|przez|dla|nad|pod|u|o|jak|bez)$/i;
+function dictChunk(s){
+  const w=s.split(' ');const ch=[];let cur=[];
+  const cnt=a=>a.filter(isWordTok).length;
+  for(let i=0;i<w.length;i++){
+    cur.push(w[i]);
+    const brk=/[,;:)]$/.test(w[i])||(w[i+1]&&/^[–(-]/.test(w[i+1]));
+    const n=cnt(cur);
+    // najchętniej po znaku interpunkcyjnym; w długim kawałku – przed spójnikiem lub przyimkiem
+    const rest=cnt(w.slice(i+1)),nx=(w[i+1]||'').replace(/[^\p{L}]/gu,'');
+    if((brk&&n>=3&&rest>=2)||(n>=5&&rest>=3&&n+rest>=9&&BEFORE.test(nx))||n>=12){ch.push(cur.join(' '));cur=[];}
+  }
+  if(cur.length){if(ch.length&&cnt(cur)<3)ch[ch.length-1]+=' '+cur.join(' ');else ch.push(cur.join(' '));}
+  return ch;
+}
+function dictPrep(o){
+  dCur=o;dSents=dictSplit(o.x);
+  dChunks=[];let acc=0;
+  dSents.forEach((s,si)=>dictChunk(s).forEach((c,k)=>{acc+=wcount(c);dChunks.push({si,first:k===0,text:c,need:acc});}));
+}
+function dictSave(){clearTimeout(dSaveT);dSaveT=setTimeout(()=>{if(dCur){S.dictDraft={id:dCur.id,typed:dTyped,ci:dCi,end:dEnd};save();}},400);}
+function dictShowList(){
+  dView='list';dCur=null;talk++;if(hasTTS)speechSynthesis.cancel();
+  render();
+}
+function dictOpen(i){
+  const o=DICT_TEXTS[i];if(!o)return;
+  dSel=i;dictPrep(o);dView='write';dRes=null;
+  const dr=S.dictDraft&&S.dictDraft.id===o.id?S.dictDraft:null;
+  dTyped=dr?dr.typed:'';dCi=dr?Math.min(dr.ci,dChunks.length-1):0;dEnd=dr?!!dr.end:false;
+  dSi=dChunks[dCi].si;
+  render();
+  const id=++talk;
+  (async()=>{
+    await say(dr?'Wracamy do dyktanda. ':'Dyktando. '+o.t+'.',null,true);if(id!==talk)return;
+    await sleep(500);if(id!==talk)return;
+    if(dEnd)say('Dyktando skończone. Sprawdź tekst i naciśnij Enter.',null,true);
+    else dictRead(true,id);
+  })();
+}
+// czyta bieżący fragment; withSent – najpierw całe zdanie (jak nauczyciel na dyktandzie)
+async function dictRead(withSent,id){
+  id=id||++talk;const c=dChunks[dCi];if(!c)return;
+  dSpeaking=id;
+  const sent=dSents[c.si],one=dictChunk(sent).length===1;
+  if(withSent||one){await say(sent,one?S.rate*0.9:null,true);if(id!==talk)return;}
+  if(!one){if(withSent){await sleep(700);if(id!==talk)return;}await say(c.text,S.rate*0.85,true);if(id!==talk)return;}
+  dSpeaking=0;dictAdvCheck();
+}
+function dictNext(){
+  clearTimeout(dAdvT);
+  if(dEnd)return;
+  if(dCi>=dChunks.length-1){dictFinishText();return;}
+  dCi++;dSi=dChunks[dCi].si;dictSave();render();
+  dictRead(dChunks[dCi].first);
+}
+async function dictFinishText(){
+  dEnd=true;dictSave();render();
+  const id=++talk;
+  await say('To już koniec dyktanda. Teraz przeczytam cały tekst jeszcze raz. Sprawdź, co napisałeś.',null,true);
+  for(const s of dSents){if(id!==talk)return;await sleep(350);if(id!==talk)return;await say(s,null,true);}
+  if(id!==talk)return;
+  await sleep(400);say('Kiedy skończysz poprawiać, naciśnij Enter.',null,true);
+}
+// gdy dziecko napisało już wszystkie wyrazy bieżącego fragmentu (i skończyło wyraz) – czytamy następny
+function dictAdvCheck(){
+  clearTimeout(dAdvT);
+  if(dEnd||!dChunks[dCi]||(dSpeaking&&dSpeaking===talk))return;
+  if(!/[\s.,;:!?…]$/.test(dTyped)||wcount(dTyped)<dChunks[dCi].need)return;
+  dAdvT=setTimeout(()=>{if(started&&S.mode==='dict'&&dView==='write'&&!(dSpeaking&&dSpeaking===talk)&&wcount(dTyped)>=dChunks[dCi].need)dictNext();},700);
+}
+/* sprawdzanie */
+const PN=s=>s.replace(/\s/g,'').replace(/[–—]/g,'-').replace(/[„”“«»]/g,'"').replace(/…/g,'...');
+function dictTok(t){
+  const toks=[];let pend='';
+  t.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).forEach(r=>{
+    const m=r.match(/^([^\p{L}\d]*)(.*?)([^\p{L}\d]*)$/u);
+    if(!m[2]){if(toks.length)toks[toks.length-1].post+=r;else pend+=r;return;}
+    toks.push({pre:pend+m[1],c:m[2],post:m[3]});pend='';
+  });
+  return toks;
+}
+const DSTRIP={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'};
+// rz i ż brzmią tak samo, a po p, t, k, ch rz brzmi jak sz (przy – pszy)
+const k1=w=>[...w.toLowerCase().replace(/rz/g,'ż').replace(/([ptkh])sz/g,'$1ż').replace(/ó/g,'u').replace(/ch/g,'h')].map(c=>DSTRIP[c]||c).join('');
+const k2=w=>k1(w.toLowerCase().replace(/ą/g,'on').replace(/ę/g,'en').replace(/om/g,'on').replace(/em/g,'en'));
+const ortEq=(a,b)=>a.toLowerCase()===b.toLowerCase()||k1(a)===k1(b)||k2(a)===k2(b);
+function lev(a,b){
+  const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}
+  return p[n];
+}
+function subCost(t,u){
+  if(t===u)return 0;
+  if(ortEq(t,u))return 0.2;
+  const d=lev(t.toLowerCase(),u.toLowerCase());
+  return d<=Math.max(1,Math.floor(Math.max(t.length,u.length)/3))?0.8:2.2;
+}
+function dictAlign(T,U){
+  const n=T.length,m=U.length,INF=1e9;
+  const D=Array.from({length:n+1},()=>new Float64Array(m+1).fill(INF));
+  const B=Array.from({length:n+1},()=>new Array(m+1));
+  D[0][0]=0;
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+    if(i===0&&j===0)continue;
+    let best=INF,b=null;const tr=(v,op)=>{if(v<best){best=v;b=op;}};
+    if(i>0)tr(D[i-1][j]+1,['miss',1,0]);
+    if(j>0)tr(D[i][j-1]+1,['extra',0,1]);
+    if(i>0&&j>0){
+      if(/\d/.test(T[i-1].c)){for(let k=0;k<=Math.min(9,j);k++)tr(D[i-1][j-k],["num",1,k]);}
+      else tr(D[i-1][j-1]+subCost(T[i-1].c,U[j-1].c),['sub',1,1]);
+    }
+    if(i>0&&j>1&&ortEq(T[i-1].c,U[j-2].c+U[j-1].c))tr(D[i-1][j-2]+0.3,['join',1,2]);
+    if(i>1&&j>0&&ortEq(T[i-2].c+T[i-1].c,U[j-1].c))tr(D[i-2][j-1]+0.3,['join',2,1]);
+    D[i][j]=best;B[i][j]=b;
+  }
+  const ops=[];let i=n,j=m;
+  while(i>0||j>0){const [k,a,c]=B[i][j];ops.push({k,t:T.slice(i-a,i),u:U.slice(j-c,j)});i-=a;j-=c;}
+  return ops.reverse();
+}
+function dictCheck(){
+  const T=dictTok(dCur.x),U=dictTok(dTyped);
+  const ops=dictAlign(T,U);let o=0,p=0,l=0;
+  for(const op of ops){
+    if(op.k==='sub'){const t=op.t[0].c,u=op.u[0].c;op.e=t===u?'':ortEq(t,u)?'o':'l';}
+    else if(op.k==='join')op.e=op.t.map(x=>x.c).join(' ')===op.u.map(x=>x.c).join(' ')?'':'o';
+    else if(op.k==='miss'||op.k==='extra')op.e='l';
+    else op.e='';
+    if(op.e==='o')o++;else if(op.e==='l')l++;
+    // interpunkcja: znaki przed pierwszym i po ostatnim wyrazie
+    if((op.k==='sub'||op.k==='join')&&op.u.length){
+      op.pe=PN(op.t[0].pre)!==PN(op.u[0].pre);
+      op.qe=PN(op.t[op.t.length-1].post)!==PN(op.u[op.u.length-1].post);
+      p+=(op.pe?1:0)+(op.qe?1:0);
+    }
+  }
+  return {ops,o,p,l};
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dictSumHtml(r){
+  const pun=(t,u,bad)=>{
+    if(!bad)return esc(t);
+    return t?'<span class="ep">'+esc(t)+'</span>':'<span class="ep x">'+esc(u)+'</span>';
+  };
+  return r.ops.map(op=>{
+    const tw=op.t.map(x=>x.c).join(' '),uw=op.u.map(x=>x.c).join(' ');
+    if(op.k==='extra')return '<span class="el x">'+esc(uw)+'</span>';
+    const t0=op.t[0],tl=op.t[op.t.length-1],u0=op.u[0],ul=op.u[op.u.length-1];
+    if(op.k==='miss')return esc(t0.pre)+'<span class="el miss">'+esc(tw)+'</span>'+esc(tl.post);
+    let w=esc(tw);
+    if(op.e==='o')w='<ruby class="eo">'+w+'<rt>'+esc(uw)+'</rt></ruby>';
+    else if(op.e==='l')w='<ruby class="el">'+w+'<rt>'+esc(uw)+'</rt></ruby>';
+    if(op.k==='num')return esc(t0.pre)+w+esc(tl.post);
+    return pun(t0.pre,u0?u0.pre:'',op.pe)+w+pun(tl.post,ul?ul.post:'',op.qe);
+  }).join(' ');
+}
+function bledy(n,a,b,c){if(n===1)return a;const d=n%10,dd=n%100;return (d>=2&&d<=4&&!(dd>=12&&dd<=14))?b:c;}
+async function dictFinish(){
+  if(!dTyped.trim()){say('Najpierw napisz tekst.');return;}
+  clearTimeout(dAdvT);
+  dRes=dictCheck();dView='sum';
+  S.dictRes=S.dictRes||{};S.dictRes[dCur.id]={o:dRes.o,p:dRes.p,l:dRes.l};
+  if(S.dictDraft&&S.dictDraft.id===dCur.id)delete S.dictDraft;
+  save();render();
+  const id=++talk;fanfare();await sleep(900);if(id!==talk)return;
+  const all=dRes.o+dRes.p+dRes.l;
+  let t=all===0?'Brawo! Bez żadnego błędu!':'Brawo, dyktando skończone. ';
+  if(all)t+='Błędy ortograficzne: '+dRes.o+'. Interpunkcyjne: '+dRes.p+'. Inne: '+dRes.l+'.';
+  await say(t,null,true);if(id!==talk)return;
+  await sleep(300);say('Naciśnij Enter, a dostaniesz nagrodę.',null,true);
+}
+function dictRender(){
+  const L=$('#dList'),W=$('#dWrite'),R=$('#dSum');
+  L.classList.toggle('hidden',dView!=='list');W.classList.toggle('hidden',dView!=='write');R.classList.toggle('hidden',dView!=='sum');
+  $('#skip').classList.add('hidden');
+  if(dView==='list'){
+    $('#status').innerHTML='Dyktando';
+    const res=S.dictRes||{},dr=S.dictDraft;
+    L.innerHTML='<h2>Wybierz dyktando</h2><p class="dnote">↑ ↓ – wybierz · Enter – zacznij · Delete – zacznij rozpoczęty tekst od nowa</p>'+
+      DICT_TEXTS.map((o,i)=>{
+        const r=res[o.id];let st='';
+        if(dr&&dr.id===o.id)st='rozpoczęte';
+        else if(r)st=(r.o+r.p+r.l===0)?'bez błędów ⭐':'ostatnio: '+r.o+' ort. · '+r.p+' interp. · '+r.l+' inne';
+        return '<div class="drow'+(i===dSel?' on':'')+'" data-i="'+i+'"><span class="dn">'+(i+1)+'</span><span class="dt">'+esc(o.t)+
+          '<small>'+dictSplit(o.x).length+' zdań · '+esc(o.z)+'</small></span><span class="ds">'+st+'</span></div>';
+      }).join('');
+    L.querySelectorAll('.drow').forEach(r=>r.onclick=()=>dictOpen(+r.dataset.i));
+    const on=L.querySelector('.drow.on');if(on)on.scrollIntoView({block:'nearest'});
+  }else if(dView==='write'){
+    $('#status').innerHTML='Dyktando · zdanie '+(dSi+1)+' z '+dSents.length+(dEnd?' · koniec':'');
+    $('#dTitle').textContent=dCur.t;
+    const tx=$('#dText');tx.innerHTML='';
+    tx.appendChild(document.createTextNode(dTyped));
+    const c=document.createElement('span');c.className='caret';tx.appendChild(c);
+    tx.scrollTop=tx.scrollHeight;
+    $('#dKeys').innerHTML=dEnd?'<b>Enter</b> – sprawdź tekst · Tab – powtórz ostatni fragment':'<b>Tab</b> – powtórz fragment · <b>Enter</b> – powtórz całe zdanie · <b>→</b> – następny fragment · Esc – wyjście (tekst się zapisze)';
+    $('#dSrc').innerHTML=dictSrcHtml(dCur);
+  }else{
+    $('#status').innerHTML='Dyktando · wynik';
+    const r=dRes;
+    R.innerHTML='<h2>'+esc(dCur.t)+'</h2><div class="dcount"><span class="co">'+r.o+' '+bledy(r.o,'błąd ortograficzny','błędy ortograficzne','błędów ortograficznych')+'</span>'+
+      '<span class="cp">'+r.p+' '+bledy(r.p,'błąd interpunkcyjny','błędy interpunkcyjne','błędów interpunkcyjnych')+'</span>'+
+      '<span class="cl">'+r.l+' '+bledy(r.l,'inny błąd','inne błędy','innych błędów')+' (literówki, opuszczone lub dopisane wyrazy)</span></div>'+
+      '<div class="dsum">'+dictSumHtml(r)+'</div>'+
+      '<p class="dnote">Nad wyrazem – jak było napisane. <span class="ep">,</span> – brakujący lub zły znak, <span class="ep x">,</span> – niepotrzebny znak.</p>'+
+      '<button class="big" id="dRew">🐑 Enter – nagroda</button><p class="dsrc">'+dictSrcHtml(dCur)+'</p>';
+    $('#dRew').onclick=()=>dictKey('Enter');
+  }
+}
+function dictSrcHtml(o){
+  return 'Tekst: '+esc(o.a)+', licencja <a href="'+LIC_URL[o.l]+'" target="_blank" rel="noopener">'+esc(o.l)+'</a>. Źródło: Zintegrowana Platforma Edukacyjna, lekcja <a href="'+o.u+'" target="_blank" rel="noopener">„'+esc(o.lesson)+'”</a>'+(o.m?'. Poprawione literówki: '+esc(o.m):'')+'.';
+}
+function dictKey(k){
+  if(dView==='list'){
+    if(k==='ArrowDown'){dSel=Math.min(DICT_TEXTS.length-1,dSel+1);render();}
+    else if(k==='ArrowUp'){dSel=Math.max(0,dSel-1);render();}
+    else if(k==='Enter'||k===' ')dictOpen(dSel);
+    else if((k==='Delete'||k==='Backspace')&&S.dictDraft&&S.dictDraft.id===DICT_TEXTS[dSel].id){delete S.dictDraft;save();render();say('Ten tekst zaczniesz od nowa.');}
+    else if(/^[1-9]$/.test(k)&&DICT_TEXTS[+k-1]){dSel=+k-1;render();}
+    return;
+  }
+  if(dView==='sum'){
+    if(k==='Enter'||k===' '){talk++;if(hasTTS)speechSynthesis.cancel();openReward();}
+    return;
+  }
+  if(k==='Tab'){dictRead(false);return;}
+  if(k==='Enter'){if(dEnd)dictFinish();else dictRead(true);return;}
+  if(k==='ArrowRight'){dictNext();return;}
+  if(k==='Backspace'){dTyped=dTyped.slice(0,-1);clearTimeout(dAdvT);dictSave();render();return;}
+  if(k.length!==1||dTyped.length>=5000)return;
+  if(k===' '&&(!dTyped||dTyped.endsWith(' ')))return;
+  dTyped+=k;dictSave();render();
+  dictAdvCheck();
 }
 
 /* ---------- nagroda: owieczka zbiera kwiatki ---------- */
@@ -908,7 +1219,8 @@ function showMenu(){
   clearTimeout(readTimer);
   if(hasTTS)speechSynthesis.cancel();
   document.body.classList.remove('success');
-  text='';target='';typed='';heardShow='';
+  text='';target='';typed='';heardShow='';clearTimeout(dAdvT);
+  $('#dict').classList.add('hidden');['#word','#prompt','#pattern'].forEach(q=>$(q).classList.remove('hidden'));
   $('#home').classList.add('hidden');$('#skip').classList.add('hidden');$('#start').classList.remove('hidden');
   $('#word').innerHTML='';$('#prompt').textContent='';$('#pattern').textContent='';$('#status').innerHTML='';
 }
@@ -921,6 +1233,7 @@ function restartMode(greet){
   else if(S.mode==='read')newRead();
   else if(S.mode==='math')newMath();
   else if(S.mode==='spell')newSpell();
+  else if(S.mode==='dict'){dictShowList();if(greet)say('Dyktando. Wybierz tekst strzałkami i naciśnij Enter.');}
   else{render();if(greet)say('Pisz literki!');}
 }
 // blokada przytrzymanego klawisza: Chrome na Androidzie z klawiaturą Bluetooth nie oznacza
@@ -933,16 +1246,18 @@ document.addEventListener('keydown',e=>{
   const isRepeat=e.repeat||heldKeys.has(kid)||(kid===lastKeyId&&e.timeStamp-lastKeyT<90);
   heldKeys.add(kid);lastKeyId=kid;lastKeyT=e.timeStamp;
   if(settingsOpen)return;
-  if(e.ctrlKey||e.metaKey)return;
+  // prawy Alt na Windows udaje Ctrl+Alt – polskie litery muszą przejść
+  if((e.ctrlKey||e.metaKey)&&!(e.getModifierState&&e.getModifierState('AltGraph')))return;
   if(isRepeat&&e.key!=='Backspace'){e.preventDefault();return;}
   if(!started){
-    const m={'1':'free','2':'task','3':'read','4':'math','5':'spell'}[e.key];
+    const m={'1':'free','2':'task','3':'read','4':'math','5':'spell','6':'dict'}[e.key];
     if(m){e.preventDefault();start(m);}
     return;
   }
   if(e.key==='Escape'){e.preventDefault();showMenu();return;}
   if(RW.active){e.preventDefault();rewardKey(e.key);return;}
-  if(e.key.length===1||['Enter','Backspace','Tab','Delete',' '].includes(e.key))e.preventDefault();
+  if(e.key.length===1||['Enter','Backspace','Tab','Delete',' '].includes(e.key)||(S.mode==='dict'&&e.key.startsWith('Arrow')))e.preventDefault();
+  if(S.mode==='dict'){dictKey(e.key);return;}
   if(S.mode==='free')freeKey(e.key);else if(S.mode==='read')readKey(e.key);else if(S.mode==='math')mathKey(e.key);else if(S.mode==='spell')spellKey(e.key);else taskKey(e.key);
 });
 
