@@ -29,7 +29,7 @@ body.success #word .ch{color:var(--ok)!important;animation:pop .45s}
 #gear{position:fixed;top:10px;right:10px;width:48px;height:48px;border:none;border-radius:50%;background:transparent;font-size:26px;opacity:.3;cursor:pointer;z-index:11}
 #home{position:fixed;top:8px;left:10px;height:52px;padding:0 14px;border:none;border-radius:14px;background:#efe6d6;font:inherit;font-size:24px;font-weight:700;color:#6d6678;cursor:pointer;z-index:5}
 .games{display:flex;flex-wrap:wrap;gap:3vw;justify-content:center;margin-top:2vh}
-button.game{font:inherit;font-weight:700;border:none;border-radius:28px;cursor:pointer;color:#2b2a33;width:min(28vw,300px);min-width:200px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;font-size:clamp(22px,3.2vw,38px);box-shadow:0 .18em 0 rgba(0,0,0,.18);transition:transform .1s}
+button.game{font:inherit;font-weight:700;border:none;border-radius:28px;cursor:pointer;color:#2b2a33;width:min(16vw,210px);min-width:150px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;font-size:clamp(18px,2.2vw,30px);box-shadow:0 .18em 0 rgba(0,0,0,.18);transition:transform .1s}
 button.game:active{transform:translateY(3px)}
 button.game .ico{font-size:2.2em;line-height:1}
 button.game .num{font-size:.6em;opacity:.55}
@@ -74,6 +74,8 @@ select{max-width:100%;margin-top:6px}
     <button class="game" data-mode="free" style="background:#ffd166"><span class="ico">✏️</span>Pisanie<span class="num">klawisz 1</span></button>
     <button class="game" data-mode="task" style="background:#8ecae6"><span class="ico">📝</span>Napisz słowo<span class="num">klawisz 2</span></button>
     <button class="game" data-mode="read" style="background:#b8e0a8"><span class="ico">📖</span>Czytanie<span class="num">klawisz 3</span></button>
+    <button class="game" data-mode="math" style="background:#f4a7b9"><span class="ico">➕</span>Dodawanie<span class="num">klawisz 4</span></button>
+    <button class="game" data-mode="spell" style="background:#cdb4f6"><span class="ico">✍️</span>Ortografia<span class="num">klawisz 5</span></button>
   </div>
   <p class="warn voicewarn hidden">Nie znaleziono polskiego głosu – słowa będą czytane z obcym akcentem. Na Androidzie: Ustawienia → Zamiana tekstu na mowę → silnik Google, język polski. Na Windowsie: Ustawienia → Czas i język → Mowa → Dodaj głosy → polski.</p>
 </div>
@@ -249,6 +251,22 @@ function render(){
       }
       $('#prompt').textContent=target?'🔊 Enter – posłuchaj słowa':'Brak słów – dodaj je w ustawieniach ⚙️';
       $('#pattern').textContent=S.pattern&&target?disp(target):'';
+    }else if(S.mode==='math'){
+      // dodawanie: 3 + 4 = ?
+      const eq=[[String(mA),'#e63946'],['+','#a59db3'],[String(mB),'#3a6ea5'],['=','#a59db3']];
+      eq.forEach(([t,c])=>{w.appendChild(span('',t,c));w.appendChild(span('space',' '));});
+      if(mathFlash)w.appendChild(span('wrong',mathFlash));
+      else if(typed)w.appendChild(span(popLast?'pop':'',typed,'#2a9d8f'));
+      else w.appendChild(span('slot',' '));
+      $('#prompt').textContent='🔊 Tab – posłuchaj · Enter – sprawdź';
+      // podpowiedź z kropkami po pierwszym błędzie
+      $('#pattern').innerHTML=mathHint?'<span style="color:#e63946">'+'●'.repeat(mA)+'</span> <span style="color:#3a6ea5">'+'●'.repeat(mB)+'</span>':'';
+    }else if(S.mode==='spell'){
+      // ortografia: bez pustych kratek – dziecko nie wie, ile jest liter
+      [...typed].forEach((c,i)=>w.appendChild(span((spellBad.includes(i)?'wrong ':'')+(i===typed.length-1&&popLast?'pop':''),disp(c),'#2b2a33')));
+      if(!typed)w.appendChild(span('slot',' '));
+      $('#prompt').textContent=spellShow?'Enter – następne słowo':'🔊 Tab – posłuchaj · Enter – sprawdź';
+      $('#pattern').innerHTML=spellShow?'<span style="color:#2e9e5b">'+disp(target)+'</span>':'';
     }else{
       // czytanie: słowo w kolorach sylab
       const parts=syl.length?syl:[target];
@@ -261,12 +279,12 @@ function render(){
       $('#prompt').textContent=pr;
       $('#pattern').textContent=heardShow;
     }
-    let st=S.level==='custom'?'Własne słowa':'Poziom '+(S.level+1);
+    let st=S.mode==='math'?'Dodawanie':S.mode==='spell'?'Ortografia':S.level==='custom'?'Własne słowa':'Poziom '+(S.level+1);
     st+=' ';for(let i=0;i<PER_LEVEL;i++)st+='<span class="dot'+(i<S.progress?' on':'')+'"></span>';
     $('#status').innerHTML=st;
   }
   popLast=false;
-  $('#skip').classList.toggle('hidden',!(started&&!RW.active&&(S.mode==='task'||S.mode==='read')&&target));
+  $('#skip').classList.toggle('hidden',!(started&&!RW.active&&['task','read','math','spell'].includes(S.mode)&&target));
 }
 
 
@@ -327,7 +345,7 @@ async function win(){
   if(full){
     await sleep(300);fanfare();await sleep(800);
     if(!started)return;
-    await say('Brawo! Udało się! '+(S.mode==='read'?'Przeczytałeś':'Napisałeś')+' pięć słów! Czas na nagrodę!');
+    await say('Brawo! Udało się! '+(S.mode==='read'?'Przeczytałeś pięć słów':S.mode==='math'?'Rozwiązałeś pięć zadań':'Napisałeś pięć słów')+'! Czas na nagrodę!');
     S.progress=0;save();
     if(!started)return;
     openReward();
@@ -336,13 +354,92 @@ async function win(){
   await sleep(1200);
   nextTask();
 }
+/* ---------- dodawanie do 10 ---------- */
+let mA=0,mB=0,mathHint=false,mathFlash='',lastSum='';
+const NUM=['zero','jeden','dwa','trzy','cztery','pięć','sześć','siedem','osiem','dziewięć','dziesięć'];
+function newMath(){
+  document.body.classList.remove('success');
+  typed='';misses=0;mathHint=false;mathFlash='';busy=false;
+  let k;do{mA=1+Math.floor(Math.random()*9);mB=1+Math.floor(Math.random()*(10-mA));k=mA+'+'+mB;}while(k===lastSum&&mA<9);
+  lastSum=k;target=NUM[mA]+' dodać '+NUM[mB]+' to '+NUM[mA+mB];
+  render();askMath();
+}
+const askMath=()=>say('Ile to jest '+NUM[mA]+' dodać '+NUM[mB]+'?');
+function mathCheck(){
+  const ans=mA+mB;
+  if(parseInt(typed,10)===ans){typed=String(ans);win();return;}
+  misses++;buzz();mathFlash=typed;mathHint=true;typed='';render();
+  setTimeout(()=>{mathFlash='';render();},700);
+  if(misses>=3){
+    busy=true;
+    setTimeout(async()=>{typed=String(ans);render();await say(NUM[mA]+' dodać '+NUM[mB]+' to '+NUM[ans]+'.');await sleep(1500);if(started&&S.mode==='math')newMath();},400);
+  }else setTimeout(()=>say(misses===1?'Spróbuj jeszcze raz. Policz kropki.':'Jeszcze raz.'),350);
+}
+function mathKey(k){
+  if(k==='Delete'){skipWord();return;}
+  if(busy)return;
+  if(k==='Tab'||(k==='Enter'&&!typed)||(k===' '&&!typed)){askMath();return;}
+  if(k==='Backspace'){typed=typed.slice(0,-1);render();return;}
+  if(k==='Enter'){mathCheck();return;}
+  if(!/^[0-9]$/.test(k)||typed.length>=2)return;
+  typed+=k;popLast=true;mathFlash='';render();
+  const ans=String(mA+mB);
+  if(typed===ans){win();return;}
+  if(typed.length>=ans.length)mathCheck();
+}
+
+/* ---------- ortografia ---------- */
+// słowa z trudnością ortograficzną (bez par brzmiących tak samo, np. morze/może)
+const SPELL_WORDS='góra król stół wóz ołówek córka ogórek wróbel mróz nóż żółw róża rzeka burza drzewo rzepa krzesło orzech grzyb brzoza marzec żaba jeż łyżka żyrafa wieża plaża żuk chleb chmura ucho mucha dach choinka chomik herbata hamak hulajnoga hipopotam bohater hałas ząb mąka ręka gęś wąż dąb księżyc'.split(' ');
+let spellTries=0,spellBad=[],spellShow=false,lastSpell='';
+function newSpell(){
+  document.body.classList.remove('success');
+  typed='';spellTries=0;spellBad=[];spellShow=false;busy=false;
+  let w;do{w=SPELL_WORDS[Math.floor(Math.random()*SPELL_WORDS.length)];}while(w===lastSpell);
+  lastSpell=target=w;syl=[];
+  render();say('Napisz: '+w);
+}
+function spellHint(t,a){
+  const H=[['ó','ó z kreską'],['rz','er zet'],['ż','żet z kropką'],['ch','ce ha'],['h','samo ha'],['ą','a z ogonkiem'],['ę','e z ogonkiem']];
+  for(const [g,n] of H){
+    if(g==='h'){if(t.includes('h')&&!t.includes('ch')&&a.includes('ch'))return 'W tym słowie jest '+n+'.';continue;}
+    if(t.includes(g)&&!a.includes(g))return 'W tym słowie jest '+n+'.';
+  }
+  return '';
+}
+function spellCheck(){
+  if(typed===target){win();return;}
+  spellTries++;buzz();
+  spellBad=[];for(let i=0;i<Math.max(typed.length,target.length);i++)if(typed[i]!==target[i]&&i<typed.length)spellBad.push(i);
+  if(!spellBad.length)spellBad.push(typed.length-1); // za krótkie
+  if(spellTries>=2){
+    spellShow=true;render();
+    say('Poprawnie piszemy: '+target+'. '+spellHint(target,typed));
+  }else{
+    render();
+    say('Prawie! '+(spellHint(target,typed)||'Popraw.'));
+  }
+}
+function spellKey(k){
+  if(k==='Delete'){skipWord();return;}
+  if(busy||!target)return;
+  if(spellShow){if(k==='Enter'||k===' ')newSpell();return;}
+  if(k==='Tab'||(k==='Enter'&&!typed)){say('Napisz: '+target);return;}
+  if(k==='Enter'){spellCheck();return;}
+  if(k==='Backspace'){typed=typed.slice(0,-1);spellBad=[];render();return;}
+  if(!isLetter(k)||typed.length>=MAX_CHARS)return;
+  typed+=k.toLowerCase();spellBad=[];popLast=true;render();
+}
+
 function skipWord(){
   if(!started||RW.active||busy)return;
   if(S.mode==='read'){if(dict&&listening)dict.stop();clearTimeout(readTimer);newRead();}
   else if(S.mode==='task')newTask();
+  else if(S.mode==='math')newMath();
+  else if(S.mode==='spell')newSpell();
 }
 $('#skip').addEventListener('click',e=>{e.currentTarget.blur();skipWord();});
-function nextTask(){if(!started)return;if(S.mode==='read')newRead();else newTask();}
+function nextTask(){if(!started)return;if(S.mode==='read')newRead();else if(S.mode==='math')newMath();else if(S.mode==='spell')newSpell();else newTask();}
 function taskKey(k){
   if(k==='Delete'){skipWord();return;}
   if(busy||!target)return;
@@ -772,6 +869,8 @@ function restartMode(greet){
   if(dict&&listening)dict.stop();
   if(S.mode==='task')newTask();
   else if(S.mode==='read')newRead();
+  else if(S.mode==='math')newMath();
+  else if(S.mode==='spell')newSpell();
   else{render();if(greet)say('Pisz literki!');}
 }
 // blokada przytrzymanego klawisza: Chrome na Androidzie z klawiaturą Bluetooth nie oznacza
@@ -787,14 +886,14 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey)return;
   if(isRepeat&&e.key!=='Backspace'){e.preventDefault();return;}
   if(!started){
-    const m={'1':'free','2':'task','3':'read'}[e.key];
+    const m={'1':'free','2':'task','3':'read','4':'math','5':'spell'}[e.key];
     if(m){e.preventDefault();start(m);}
     return;
   }
   if(e.key==='Escape'){e.preventDefault();showMenu();return;}
   if(RW.active){e.preventDefault();rewardKey(e.key);return;}
   if(e.key.length===1||['Enter','Backspace','Tab','Delete',' '].includes(e.key))e.preventDefault();
-  if(S.mode==='free')freeKey(e.key);else if(S.mode==='read')readKey(e.key);else taskKey(e.key);
+  if(S.mode==='free')freeKey(e.key);else if(S.mode==='read')readKey(e.key);else if(S.mode==='math')mathKey(e.key);else if(S.mode==='spell')spellKey(e.key);else taskKey(e.key);
 });
 
 /* ---------- ustawienia ---------- */
