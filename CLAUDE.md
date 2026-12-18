@@ -31,7 +31,7 @@ tablet ma być raczej „głośnikiem i ekranem” niż zabawką – stąd cała
 
 Wspólne zasady:
 - Po każdej dobrej odpowiedzi mówi **tylko „Brawo!”** + słowo (bez „Super”, „Świetnie”).
-- 5 kropek postępu; po 5 dobrych → nagroda (owieczka). Postęp zeruje się przy wejściu do gry i wyjściu do menu.
+- 5 kropek postępu; po 5 dobrych → nagroda (owieczka). **Wyjątek: Ortografia – 10** (`perLevel()`). Postęp zeruje się przy wejściu do gry i wyjściu do menu.
 - „🔄 Inne słowo” na dole + klawisz Delete w grach słownych/liczbowych.
 - Esc lub „⟵ Gry” wraca do menu z każdej gry.
 - Prawy Alt na Windows daje Ctrl+Alt – obsługa klawiszy przepuszcza wtedy znaki (`getModifierState('AltGraph')`).

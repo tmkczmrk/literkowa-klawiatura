@@ -234,6 +234,8 @@ const isLetter=k=>k.length===1&&LETTERS.test(k.toLowerCase());
 const disp=c=>S.upper?c.toUpperCase():c;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PER_LEVEL=5;
+// ile dobrych odpowiedzi do nagrody (Ortografia – 10)
+const perLevel=()=>S.mode==='spell'?10:PER_LEVEL;
 const MAX_CHARS=20;
 const SYL_COLORS=['#e63946','#3a6ea5','#f08c00','#2a9d8f'];
 
@@ -370,7 +372,7 @@ function render(){
       $('#pattern').textContent=heardShow;
     }
     let st=S.mode==='math'?'Dodawanie':S.mode==='spell'?'Ortografia':S.level==='custom'?'Własne słowa':'Poziom '+(S.level+1);
-    st+=' ';for(let i=0;i<PER_LEVEL;i++)st+='<span class="dot'+(i<S.progress?' on':'')+'"></span>';
+    st+=' ';for(let i=0;i<perLevel();i++)st+='<span class="dot'+(i<S.progress?' on':'')+'"></span>';
     $('#status').innerHTML=st;
   }
   popLast=false;
@@ -427,7 +429,7 @@ function newTask(){
 async function win(){
   busy=true;document.body.classList.add('success');
   S.progress++;
-  const full=S.progress>=PER_LEVEL;
+  const full=S.progress>=perLevel();
   save();
   render();chime();
   await sleep(450);
@@ -436,7 +438,7 @@ async function win(){
   if(full){
     await sleep(300);fanfare();await sleep(800);
     if(!started)return;
-    await say('Brawo! Udało się! '+(S.mode==='read'?'Przeczytałeś pięć słów':S.mode==='math'?'Rozwiązałeś pięć zadań':'Napisałeś pięć słów')+'! Czas na nagrodę!');
+    await say('Brawo! Udało się! '+(S.mode==='read'?'Przeczytałeś pięć słów':S.mode==='math'?'Rozwiązałeś pięć zadań':S.mode==='spell'?'Napisałeś dziesięć słów':'Napisałeś pięć słów')+'! Czas na nagrodę!');
     S.progress=0;save();
     if(!started)return;
     openReward();
