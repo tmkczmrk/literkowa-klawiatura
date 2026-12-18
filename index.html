@@ -120,9 +120,16 @@ select{max-width:100%;margin-top:6px}
     <b>Swobodne pisanie:</b> litery – pisanie · Spacja – przeczytaj ostatnie słowo · Enter – przeczytaj wszystko · Backspace – cofnij · Delete – wyczyść<br>
     <b>Zadania:</b> litery – pisanie · Enter – powtórz polecenie · Spacja – przeczytaj, co już napisane · Backspace – cofnij · Delete – inne słowo<br>
     <b>Czytanie:</b> Enter lub Spacja – zacznij czytać (mikrofon słucha do 8 sekund) · Tab – aplikacja czyta słowo · Backspace lub Delete – inne słowo<br>
-    <b>W każdej grze:</b> Esc lub przycisk „⟵ Gry” – powrót do wyboru gry. W menu: klawisze 1, 2, 3 wybierają grę.<br>
+    <b>W każdej grze:</b> Esc lub przycisk „⟵ Gry” – powrót do wyboru gry. W menu: klawisze 1–5 wybierają grę.<br>
+    <b>Dodawanie:</b> cyfry – wynik · Enter – sprawdź · Tab – powtórz pytanie · Delete – inne zadanie<br>
+    <b>Ortografia:</b> litery – pisanie · Enter – sprawdź · Tab – powtórz słowo · Delete – inne słowo. Słowa, z którymi dziecko ma kłopot, wracają częściej.<br>
     Po 2 błędach z rzędu aplikacja mówi, jakiej litery szukać. Po 5 napisanych słowach jest pochwała i runda zaczyna się od nowa na tym samym poziomie.<br>
     Polskie litery (ą, ę, ł…) piszesz z prawym Alt, jeśli urządzenie ma ustawiony polski układ klawiatury.
+  </div>
+  <div class="row"><b>Ortografia – które trudności ćwiczyć</b>
+    <div id="spellCatsBox" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px"></div>
+    <p class="note" id="spellStats"></p>
+    <button id="spellReset">Wyzeruj postępy ortografii</button>
   </div>
   <div class="row"><b>Dla rodzica / testy</b><br><button id="testReward">🐑 Zagraj od razu w owieczkę</button></div>
   <div class="btns"><button id="cancel">Anuluj</button><button class="primary" id="ok">Gotowe</button></div>
@@ -390,12 +397,40 @@ function mathKey(k){
 
 /* ---------- ortografia ---------- */
 // słowa z trudnością ortograficzną (bez par brzmiących tak samo, np. morze/może)
-const SPELL_WORDS='góra król stół wóz ołówek córka ogórek wróbel mróz nóż żółw róża rzeka burza drzewo rzepa krzesło orzech grzyb brzoza marzec żaba jeż łyżka żyrafa wieża plaża żuk chleb chmura ucho mucha dach choinka chomik herbata hamak hulajnoga hipopotam bohater hałas ząb mąka ręka gęś wąż dąb księżyc'.split(' ');
-let spellTries=0,spellBad=[],spellShow=false,lastSpell='';
+const SPELL_WORDS='góra góral król królik stół wóz ołówek córka ogórek wróbel mróz nóż nóżka żółw żółty róża różowy wiewiórka ogród jaskółka pszczółka kółko krówka wróżka łódka sól pióro sójka kłódka ósemka mówić główka szkółka rzeka burza drzewo rzepa krzesło orzech grzyb brzoza marzec rzodkiewka warzywa rzecz korzeń talerz kurz tchórz rycerz malarz lekarz kucharz piekarz rzęsy brzuch grzebień przedszkole przyjaciel trzy krzak wierzba dworzec kalendarz orzeł jarzębina marzenie powietrze żaba łyżka żyrafa wieża plaża żuk żołnierz żagiel żelazko żyto żaglówka łyżwy książka bażant żubr żuraw żarówka ważka garaż bagaż kałuża duży żart jeżyna łóżko chleb chmura ucho mucha dach choinka chomik chłopiec chusteczka kuchnia mech groch puch cichy suchy schody chodnik chata chustka chory zuch dmuchawiec chrzan herbata hamak hulajnoga hipopotam bohater hałas hak harcerz hełm herb hotel hokej historia hamulec huśtawka humor huk hojny hymn hiena honor ząb mąka ręka gęś wąż dąb księżyc pająk łąka wąs kąpiel gałąź zęby ręcznik pięć mięso język węgiel pędzel dziękuję tęcza wąski'.split(' ');
+let spellTries=0,spellBad=[],spellShow=false,lastSpell='',spellRecent=[];
+const SPELL_CATS=[['ó','ó'],['rz','rz'],['ż','ż'],['ch','ch'],['h','h'],['ąę','ą, ę']];
+function spellCatsOf(w){
+  const c=[];
+  if(w.includes('ó'))c.push('ó');
+  if(w.includes('rz'))c.push('rz');
+  if(w.includes('ż'))c.push('ż');
+  if(w.includes('ch'))c.push('ch');
+  if(w.replace(/ch/g,'').includes('h'))c.push('h');
+  if(/[ąę]/.test(w))c.push('ąę');
+  return c;
+}
+// powtórki (pudełka Leitnera): 0 = sprawia kłopot … 5 = opanowane; słowa trudne wracają częściej
+function spellPool(){
+  const cats=S.spellCats&&S.spellCats.length?S.spellCats:SPELL_CATS.map(c=>c[0]);
+  return SPELL_WORDS.filter(w=>spellCatsOf(w).some(c=>cats.includes(c)));
+}
+function spellPick(){
+  const pool=spellPool(),B=S.spellBox||{};
+  const learning=pool.filter(w=>w in B&&B[w]<=1).length;
+  const WB=[8,5,3,1.5,0.7,0.3];
+  let cand=pool.filter(w=>!spellRecent.includes(w));if(!cand.length)cand=pool;
+  const ws=cand.map(w=>w in B?WB[B[w]]:(learning>=8?0.5:3));
+  let r=Math.random()*ws.reduce((a,b)=>a+b,0);
+  for(let i=0;i<cand.length;i++){r-=ws[i];if(r<=0)return cand[i];}
+  return cand[cand.length-1];
+}
+function spellSetBox(w,b){S.spellBox=S.spellBox||{};S.spellBox[w]=Math.max(0,Math.min(5,b));save();}
 function newSpell(){
   document.body.classList.remove('success');
   typed='';spellTries=0;spellBad=[];spellShow=false;busy=false;
-  let w;do{w=SPELL_WORDS[Math.floor(Math.random()*SPELL_WORDS.length)];}while(w===lastSpell);
+  const w=spellPick();
+  spellRecent=[w,...spellRecent].slice(0,4);
   lastSpell=target=w;syl=[];
   render();say('Napisz: '+w);
 }
@@ -408,12 +443,16 @@ function spellHint(t,a){
   return '';
 }
 function spellCheck(){
-  if(typed===target){win();return;}
+  if(typed===target){
+    const b=(S.spellBox||{})[target];
+    spellSetBox(target,spellTries===0?(b===undefined?2:b+1):Math.max(0,(b||0)-1));
+    win();return;
+  }
   spellTries++;buzz();
   spellBad=[];for(let i=0;i<Math.max(typed.length,target.length);i++)if(typed[i]!==target[i]&&i<typed.length)spellBad.push(i);
   if(!spellBad.length)spellBad.push(typed.length-1); // za krótkie
   if(spellTries>=2){
-    spellShow=true;render();
+    spellShow=true;spellSetBox(target,0);render();
     say('Poprawnie piszemy: '+target+'. '+spellHint(target,typed));
   }else{
     render();
@@ -913,6 +952,28 @@ function fillVoices(){
   sel.value=vs.some(v=>v.name===draft.voiceName)?draft.voiceName:'';
   $('#voiceInfo').textContent=voice?'Teraz czyta: '+voice.name:(vs.length?'':'Brak polskich głosów na tym urządzeniu.');
 }
+function spellStatsText(){
+  const pool=spellPool(),B=S.spellBox||{};
+  const seen=pool.filter(w=>w in B).length,good=pool.filter(w=>B[w]>=4).length,hard=pool.filter(w=>w in B&&B[w]<=1).length;
+  return 'Słów w ćwiczeniu: '+pool.length+' · już ćwiczone: '+seen+' · opanowane: '+good+' · sprawiają kłopot: '+hard+'. Postępy zapisują się na tym urządzeniu.';
+}
+function fillSpellCats(){
+  const box=$('#spellCatsBox');box.innerHTML='';
+  const cur=draft.spellCats&&draft.spellCats.length?draft.spellCats:SPELL_CATS.map(c=>c[0]);
+  SPELL_CATS.forEach(([k,label])=>{
+    const l=document.createElement('label');l.style.margin='0';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=cur.includes(k);cb.dataset.k=k;
+    cb.onchange=()=>{const sel=[...box.querySelectorAll('input:checked')].map(x=>x.dataset.k);draft.spellCats=sel.length?sel:[k];if(!sel.length)cb.checked=true;
+      const keep=S.spellCats;S.spellCats=draft.spellCats;$('#spellStats').textContent=spellStatsText();S.spellCats=keep;};
+    l.appendChild(cb);l.appendChild(document.createTextNode(' '+label));box.appendChild(l);
+  });
+  const keep=S.spellCats;S.spellCats=draft.spellCats;$('#spellStats').textContent=spellStatsText();S.spellCats=keep;
+}
+let resetArmed=false;
+$('#spellReset').addEventListener('click',()=>{
+  if(!resetArmed){resetArmed=true;$('#spellReset').textContent='Na pewno? Kliknij jeszcze raz';return;}
+  resetArmed=false;S.spellBox={};draft.spellBox={};save();$('#spellReset').textContent='Wyzerowano';fillSpellCats();
+});
 function openSettings(){
   settingsOpen=true;draft=Object.assign({},S);
   const ls=$('#levelSeg');ls.innerHTML='';
@@ -923,6 +984,7 @@ function openSettings(){
   ['sayLetter','lenient','pattern','upper','syll','ctx'].forEach(k=>$('#'+k).checked=S[k]);
   $('#rate').value=S.rate;
   fillVoices();
+  resetArmed=false;$('#spellReset').textContent='Wyzeruj postępy ortografii';fillSpellCats();
   $('#settings').classList.remove('hidden');
 }
 function closeSettings(apply){
